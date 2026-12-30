@@ -1,0 +1,167 @@
+import type { ImageSource } from 'expo-image';
+import type { ComponentProps } from 'react';
+import type { MaterialCommunityIcons } from '@expo/vector-icons';
+
+export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
+export type CategoryId =
+  | 'atrativos' | 'restaurantes' | 'hoteis' | 'motoristas' | 'guias' | 'taxi' | 'lojas';
+
+export type Category = { id: CategoryId; label: string; title: string; icon: IconName; person?: boolean };
+
+export type Item = {
+  id: string;
+  category: CategoryId;
+  name: string;
+  summary: string;
+  about: string;
+  tags: string[];
+  facts: { icon: IconName; label: string; value: string }[];
+  /** Site oficial. Sem site, o contato é por WhatsApp. */
+  site?: string;
+  image?: ImageSource | number;
+  /** Cadastro fictício, usado só no protótipo. */
+  sample?: boolean;
+  rating?: number;
+};
+
+export const categories: Category[] = [
+  { id: 'atrativos', label: 'Atrativos', title: 'Atrativos e parques', icon: 'camera' },
+  { id: 'restaurantes', label: 'Restaurantes', title: 'Restaurantes', icon: 'silverware-fork-knife' },
+  { id: 'hoteis', label: 'Hotéis', title: 'Hotéis e resorts', icon: 'bed' },
+  { id: 'motoristas', label: 'Motoristas', title: 'Motoristas privados', icon: 'steering', person: true },
+  { id: 'guias', label: 'Guias', title: 'Guias de turismo', icon: 'map-marker-account', person: true },
+  { id: 'taxi', label: 'Táxi', title: 'Táxi', icon: 'taxi', person: true },
+  { id: 'lojas', label: 'Lojas', title: 'Lojas e compras', icon: 'shopping' },
+];
+
+const official = { icon: 'information-outline', label: 'Horários e ingressos', value: 'Consulte o site oficial' } as const;
+
+export const items: Item[] = [
+  {
+    id: 'cataratas-do-iguacu', category: 'atrativos', name: 'Cataratas do Iguaçu',
+    summary: 'As quedas no Parque Nacional do Iguaçu',
+    about: 'Um dos maiores conjuntos de quedas d’água do mundo, dentro do Parque Nacional do Iguaçu. A trilha do lado brasileiro dá a vista panorâmica e termina na passarela perto da Garganta do Diabo.',
+    tags: ['Natureza', 'Família'], site: 'https://cataratasdoiguacu.com.br/',
+    image: require('../assets/hero-cataratas.jpg'),
+    facts: [official, { icon: 'tshirt-crew-outline', label: 'Dica', value: 'Leve capa de chuva: a passarela molha' }],
+  },
+  {
+    id: 'itaipu', category: 'atrativos', name: 'Usina de Itaipu',
+    summary: 'Visita à hidrelétrica no rio Paraná',
+    about: 'Hidrelétrica construída por Brasil e Paraguai no rio Paraná, com passeios de visitação pela barragem.',
+    tags: ['Cultura', 'Família'], site: 'https://turismoitaipu.com.br/',
+    facts: [official],
+  },
+  {
+    id: 'parque-das-aves', category: 'atrativos', name: 'Parque das Aves',
+    summary: 'Aves da Mata Atlântica em viveiros de imersão',
+    about: 'Parque dedicado à conservação de aves da Mata Atlântica, com viveiros em que o visitante entra. Fica perto da entrada das Cataratas, então dá para combinar os dois no mesmo dia.',
+    tags: ['Natureza', 'Família'], site: 'https://www.parquedasaves.com.br/',
+    facts: [official],
+  },
+  {
+    id: 'marco-das-tres-fronteiras', category: 'atrativos', name: 'Marco das Três Fronteiras',
+    summary: 'Brasil, Argentina e Paraguai na mesma vista',
+    about: 'Ponto onde os rios Iguaçu e Paraná se encontram e de onde se avistam os três países. O fim de tarde é o horário mais procurado.',
+    tags: ['Cultura', 'Pôr do sol'], site: 'https://marcodastresfronteiras.com.br/',
+    facts: [official],
+  },
+
+  {
+    id: 'brasa-da-fronteira', category: 'restaurantes', name: 'Brasa da Fronteira', sample: true, rating: 4.8,
+    summary: 'Churrasco e cortes argentinos', tags: ['Churrasco', 'Família'],
+    about: 'Cortes na brasa, buffet de saladas e espaço para crianças.',
+    facts: [{ icon: 'clock-outline', label: 'Horário', value: '11h30 às 23h' }, { icon: 'cash', label: 'Preço médio', value: 'R$ 90 por pessoa' }],
+  },
+  {
+    id: 'cantina-tres-rios', category: 'restaurantes', name: 'Cantina Três Rios', sample: true, rating: 4.6,
+    summary: 'Massas frescas no centro', tags: ['Italiana', 'Romântico'],
+    about: 'Massas feitas na casa e carta de vinhos argentinos.',
+    facts: [{ icon: 'clock-outline', label: 'Horário', value: '18h às 23h' }, { icon: 'cash', label: 'Preço médio', value: 'R$ 75 por pessoa' }],
+  },
+  {
+    id: 'sabor-do-levante', category: 'restaurantes', name: 'Sabor do Levante', sample: true, rating: 4.9,
+    summary: 'Cozinha árabe para dividir', tags: ['Árabe', 'Vegetariano', 'Família'],
+    about: 'Esfihas, homus e grelhados servidos no meio da mesa.',
+    facts: [{ icon: 'clock-outline', label: 'Horário', value: '11h às 22h' }, { icon: 'cash', label: 'Preço médio', value: 'R$ 55 por pessoa' }],
+  },
+
+  {
+    id: 'resort-mata-verde', category: 'hoteis', name: 'Resort Mata Verde', sample: true, rating: 4.7,
+    summary: 'Piscinas e recreação perto do parque', tags: ['Resort', 'Família'],
+    about: 'Resort com piscinas aquecidas, recreação infantil e trilha própria.',
+    facts: [{ icon: 'pool', label: 'Estrutura', value: 'Piscina, spa e recreação' }, { icon: 'coffee-outline', label: 'Café da manhã', value: 'Incluso' }],
+  },
+  {
+    id: 'hotel-avenida-foz', category: 'hoteis', name: 'Hotel Avenida', sample: true, rating: 4.4,
+    summary: 'Prático, no centro da cidade', tags: ['Centro', 'Econômico'],
+    about: 'Quartos simples a poucos passos de restaurantes e do transporte público.',
+    facts: [{ icon: 'wifi', label: 'Estrutura', value: 'Wi-Fi e estacionamento' }, { icon: 'coffee-outline', label: 'Café da manhã', value: 'Incluso' }],
+  },
+
+  {
+    id: 'carlos-van', category: 'motoristas', name: 'Carlos M.', sample: true, rating: 4.9,
+    summary: 'Van de 15 lugares para grupos', tags: ['Grupo grande', 'Aeroporto', 'Diária'],
+    about: 'Atende famílias e excursões, com espaço para bagagem e diária combinada antes.',
+    facts: [{ icon: 'van-passenger', label: 'Veículo', value: 'Van, 15 lugares' }, { icon: 'translate', label: 'Idiomas', value: 'Português e espanhol' }],
+  },
+  {
+    id: 'renata-suv', category: 'motoristas', name: 'Renata S.', sample: true, rating: 5,
+    summary: 'Argentina e Paraguai, ida e volta', tags: ['Argentina', 'Paraguai', 'Cadeirinha'],
+    about: 'Leva, espera e traz de volta de Puerto Iguazú e Ciudad del Este.',
+    facts: [{ icon: 'car-estate', label: 'Veículo', value: 'SUV, 6 lugares' }, { icon: 'translate', label: 'Idiomas', value: 'Português, espanhol e inglês' }],
+  },
+  {
+    id: 'joao-sedan', category: 'motoristas', name: 'João P.', sample: true, rating: 4.8,
+    summary: 'Aeroporto de madrugada e diárias', tags: ['Aeroporto', 'Diária', 'Cadeirinha'],
+    about: 'Busca no aeroporto em qualquer horário, com reserva antecipada.',
+    facts: [{ icon: 'car', label: 'Veículo', value: 'Sedã, 4 lugares' }, { icon: 'translate', label: 'Idiomas', value: 'Português e inglês' }],
+  },
+
+  {
+    id: 'guia-marina', category: 'guias', name: 'Marina A.', sample: true, rating: 4.9,
+    summary: 'Cataratas dos dois lados', tags: ['Inglês', 'Espanhol', 'Natureza'],
+    about: 'Roteiros pelos lados brasileiro e argentino, no ritmo do grupo.',
+    facts: [{ icon: 'card-account-details-outline', label: 'Cadastur', value: 'Número aparece aqui' }, { icon: 'translate', label: 'Idiomas', value: 'Português, inglês e espanhol' }],
+  },
+  {
+    id: 'guia-diego', category: 'guias', name: 'Diego R.', sample: true, rating: 4.7,
+    summary: 'História e cultura da fronteira', tags: ['Espanhol', 'Cultura'],
+    about: 'Passeios a pé e de carro pela história das três fronteiras.',
+    facts: [{ icon: 'card-account-details-outline', label: 'Cadastur', value: 'Número aparece aqui' }, { icon: 'translate', label: 'Idiomas', value: 'Português e espanhol' }],
+  },
+
+  {
+    id: 'taxi-ponto-centro', category: 'taxi', name: 'Ponto Central', sample: true, rating: 4.5,
+    summary: 'Táxi no centro, 24 horas', tags: ['24 horas', 'Aeroporto'],
+    about: 'Ponto de táxi com carros a qualquer hora.',
+    facts: [{ icon: 'taxi', label: 'Veículo', value: 'Sedã, 4 lugares' }, { icon: 'credit-card-outline', label: 'Pagamento', value: 'Pix, cartão e dinheiro' }],
+  },
+  {
+    id: 'emporio-da-mata', category: 'lojas', name: 'Empório da Mata', sample: true, rating: 4.6,
+    summary: 'Artesanato e lembranças da região', tags: ['Artesanato', 'Presentes'],
+    about: 'Peças de artesãos locais, cafés e doces para levar.',
+    facts: [{ icon: 'clock-outline', label: 'Horário', value: '9h às 19h' }],
+  },
+];
+
+export const getCategory = (id?: string) => categories.find((c) => c.id === id);
+export const getItem = (id?: string) => items.find((i) => i.id === id);
+export const byCategory = (id: CategoryId) => items.filter((i) => i.category === id);
+
+const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+export function search(query: string): Item[] {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  return items.filter((i) => {
+    const text = plain([i.name, i.summary, i.about, getCategory(i.category)?.title, ...i.tags].join(' '));
+    return words.every((w) => text.includes(w));
+  });
+}
+
+/** UTM em todo link de saída. Na fase 2 isto vira um link /r/:id que também conta o clique. */
+export function trackedUrl(item: Item): string | undefined {
+  if (!item.site) return undefined;
+  const query = `utm_source=curtefoz&utm_medium=app&utm_campaign=${item.category}&utm_content=${item.id}`;
+  return `${item.site}${item.site.includes('?') ? '&' : '?'}${query}`;
+}

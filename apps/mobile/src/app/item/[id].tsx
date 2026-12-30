@@ -1,0 +1,130 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import * as Linking from 'expo-linking';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Avatar, Cover, Empty, FavoriteButton, Rating, Tag } from '@/components/ui';
+import { getCategory, getItem, trackedUrl } from '@/data';
+import { colors, fonts, gutter, radius } from '@/theme';
+
+const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+export default function ItemScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
+  const [notice, setNotice] = useState<string>();
+  const item = getItem(id);
+
+  if (!item) {
+    return (
+      <View style={{ flex: 1, paddingTop: insets.top }}>
+        <Empty icon="magnify" title="Página não encontrada" text="Este cadastro não existe mais." />
+        <Pressable onPress={goBack} accessibilityRole="button" style={[styles.cta, { marginHorizontal: gutter }]}>
+          <Text style={styles.ctaText}>Voltar</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const category = getCategory(item.category)!;
+  const url = trackedUrl(item);
+
+  const act = async () => {
+    if (!url) {
+      setNotice(`${item.name} é um cadastro de exemplo. No app final, este botão abre o WhatsApp do parceiro e conta o clique.`);
+      return;
+    }
+    try {
+      await Linking.openURL(url);
+    } catch {
+      setNotice('Não foi possível abrir o site. Confira sua conexão e tente de novo.');
+    }
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.base }}>
+      {focused && <StatusBar style="light" />}
+      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+        <Cover item={item} style={{ height: (category.person ? 200 : 300) + insets.top }} iconSize={category.person ? 0 : 88} />
+        <LinearGradient colors={['rgba(7,71,45,0.6)', 'rgba(7,71,45,0)']} style={[styles.shade, { height: insets.top + 80 }]} />
+        <View style={styles.sheet}>
+          {category.person && <View style={styles.avatar}><Avatar name={item.name} size={88} /></View>}
+          <Text style={styles.category}>{category.title}</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.title} accessibilityRole="header">{item.name}</Text>
+            <Rating value={item.rating} />
+          </View>
+          <View style={styles.tags}>
+            {item.tags.map((t) => <Tag key={t} label={t} />)}
+          </View>
+          <Text style={styles.about}>{item.about}</Text>
+          <View style={styles.facts}>
+            {item.facts.map((f) => (
+              <View key={f.label} style={styles.fact}>
+                <MaterialCommunityIcons name={f.icon} size={22} color={colors.green} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.factLabel}>{f.label}</Text>
+                  <Text style={styles.factValue}>{f.value}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+          {item.sample && <Text style={styles.sample}>Cadastro de exemplo, criado para o protótipo.</Text>}
+        </View>
+      </ScrollView>
+
+      <View style={[styles.top, { top: insets.top + 8 }]}>
+        <Pressable onPress={goBack} hitSlop={6} accessibilityRole="button" accessibilityLabel="Voltar" style={styles.back}>
+          <MaterialCommunityIcons name="chevron-left" size={28} color="#FFF" />
+        </Pressable>
+        <FavoriteButton id={item.id} name={item.name} />
+      </View>
+
+      <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
+        <Pressable onPress={act} accessibilityRole="button" style={({ pressed }) => [styles.cta, pressed && { opacity: 0.85 }]}>
+          <MaterialCommunityIcons name={url ? 'open-in-new' : 'whatsapp'} size={21} color="#FFF" />
+          <Text style={styles.ctaText}>{url ? 'Ir para o site oficial' : 'Chamar no WhatsApp'}</Text>
+        </Pressable>
+      </View>
+
+      <Modal visible={!!notice} transparent animationType="fade" onRequestClose={() => setNotice(undefined)}>
+        <View style={styles.backdrop}>
+          <View style={styles.dialog}>
+            <Text style={styles.about}>{notice}</Text>
+            <Pressable onPress={() => setNotice(undefined)} accessibilityRole="button" style={styles.cta}>
+              <Text style={styles.ctaText}>Entendi</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  shade: { position: 'absolute', top: 0, left: 0, right: 0 },
+  top: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
+  back: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(7,71,45,0.72)', alignItems: 'center', justifyContent: 'center' },
+  sheet: { marginTop: -28, padding: gutter, paddingTop: 26, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, backgroundColor: colors.base },
+  avatar: { alignSelf: 'flex-start', marginTop: -74, marginBottom: 12, borderRadius: radius.pill, borderWidth: 4, borderColor: colors.base },
+  category: { fontFamily: fonts.medium, fontSize: 14, color: colors.green },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  title: { flex: 1, fontFamily: fonts.title, fontSize: 26, lineHeight: 34, color: colors.ink },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 },
+  about: { marginVertical: 18, fontFamily: fonts.body, fontSize: 16, lineHeight: 25, color: colors.ink },
+  facts: { borderRadius: radius.md, backgroundColor: colors.surface, padding: 16, gap: 16 },
+  fact: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  factLabel: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
+  factValue: { fontFamily: fonts.strong, fontSize: 15, color: colors.ink },
+  sample: { marginTop: 16, fontFamily: fonts.body, fontSize: 13, color: colors.muted },
+  footer: { paddingHorizontal: gutter, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.base },
+  cta: { height: 54, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.green },
+  ctaText: { fontFamily: fonts.strong, fontSize: 16, color: '#FFF' },
+  backdrop: { flex: 1, justifyContent: 'center', padding: 28, backgroundColor: 'rgba(7,35,23,0.6)' },
+  dialog: { maxWidth: 420, width: '100%', alignSelf: 'center', borderRadius: radius.lg, backgroundColor: colors.base, padding: 22 },
+});
