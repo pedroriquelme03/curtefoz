@@ -1,19 +1,21 @@
 // Gerado por scripts/build-pwa.mjs a partir de pwa/sw.js. VERSION e SHELL são preenchidos lá.
-const VERSION = 'c38c621b3497';
+const VERSION = '2c3283af9d1e';
 const SHELL = [
-  "/_expo/static/js/web/%5Bid%5D-2355dd033f305ea762f22b68c0ac2035.js",
-  "/_expo/static/js/web/%5Bid%5D-744d6e3ddfbdc7ef9f5504408d195a6d.js",
-  "/_expo/static/js/web/__common-5ed68e8aea867aea56e8b771ee95821c.js",
+  "/_expo/static/js/web/%5Bid%5D-627f1041391f9ff260ec199602a3cd0e.js",
+  "/_expo/static/js/web/%5Bid%5D-98e7be71e628208047731feddbf24ce9.js",
+  "/_expo/static/js/web/__common-4a054323090ab24514883b1a131f0e01.js",
   "/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js",
-  "/_expo/static/js/web/_layout-515b03c8dc33fd3c19c2d6b7c46f555a.js",
-  "/_expo/static/js/web/_layout-ce2de1ecc1b8c29238777aea45bfcbbe.js",
-  "/_expo/static/js/web/entry-efdae08043161de8bf4c22e62700aafb.js",
-  "/_expo/static/js/web/explorar-5348a82b4eff52ef608fc0632b065b24.js",
-  "/_expo/static/js/web/favoritos-013bdcdee2602589536d98e183b82703.js",
-  "/_expo/static/js/web/index-6637b47eda292f67674b7d7ed5304cb4.js",
-  "/_expo/static/js/web/montar-f90925d7a9cec24cf166186d21e969f1.js",
-  "/_expo/static/js/web/perfil-85494b53a5e5637274194e6bd1c786f7.js",
-  "/_expo/static/js/web/roteiro-95aef6f4c7ecb0cd23f4b06b46b6b1d9.js",
+  "/_expo/static/js/web/_layout-6a557bfdb45f0db6321b3eb9c7030c5a.js",
+  "/_expo/static/js/web/_layout-925a1f0568c816a8034263cb59e0c251.js",
+  "/_expo/static/js/web/entrar-954b5c828b3d38a2b4e6be956585ccce.js",
+  "/_expo/static/js/web/entry-aea5dec945b080173c5344dcffc90271.js",
+  "/_expo/static/js/web/excluir-73c2a3522f96a2953d217c2a2e1339e7.js",
+  "/_expo/static/js/web/explorar-546ea2ac1f32f7252e5fc664a1c37c35.js",
+  "/_expo/static/js/web/favoritos-aeea9ed4df9e3ad3c19a8607c47bec9c.js",
+  "/_expo/static/js/web/index-2826b8d8a2eedc5041ffc5a1adffd05d.js",
+  "/_expo/static/js/web/montar-96143477821e1e5a51ec9bc78d5b0f9f.js",
+  "/_expo/static/js/web/perfil-6fd80c0461891d981390a30e46793018.js",
+  "/_expo/static/js/web/roteiro-b96caf3237d61a18b7f8aeccc10047f6.js",
   "/app.html",
   "/assets/assets/hero-cataratas.53ee85a1f64938094351576f403e85ba.jpg",
   "/assets/vendor/@expo-google-fonts/inter/400Regular/Inter_400Regular.51b6ad87261f18b6433ec52871ddfabc.ttf",
@@ -62,8 +64,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== location.origin) return;
   const path = url.pathname;
 
-  // Painel, links rastreados e API vão sempre direto à rede: nada disso pode ficar guardado aqui.
-  if (/^\/(admin|r|api)(\/|$)/.test(path)) return;
+  // Painel, links rastreados, login e API vão sempre direto à rede: nada disso pode ficar guardado aqui.
+  if (/^\/(admin|r|api|entrar)(\/|$)/.test(path) || url.searchParams.has('amplifygen3_mode')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).catch(async () => (await caches.match('/app.html')) ?? Response.error()));

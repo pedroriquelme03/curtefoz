@@ -9,8 +9,8 @@ import { demoCatalog, searchItems, type Catalog, type Category, type Item } from
  * No PWA é "/": app e servidor ficam no mesmo endereço, e API vira ''.
  */
 const server = process.env.EXPO_PUBLIC_API_URL;
-const LIVE = !!server;
-const API = (server ?? '').replace(/\/+$/, '');
+export const LIVE = !!server;
+export const API = (server ?? '').replace(/\/+$/, '');
 const KEY = 'curtefoz:catalogo:v1';
 const TIMEOUT = 20_000; // o banco dorme sem uso e leva alguns segundos para acordar
 

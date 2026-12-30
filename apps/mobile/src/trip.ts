@@ -186,7 +186,7 @@ export function summary(a: Answers, attractions: Option[]): { label: string; val
 
 export type PreviewDay = { title: string; items: string[] };
 
-/** Prévia de exemplo, sem IA: só distribui os atrativos pelos dias. Trocar pela chamada da API. */
+/** Sugestão sem IA: só distribui os atrativos pelos dias. Trocar pela chamada da API. */
 export function preview(a: Answers, attractions: Option[]): PreviewDay[] {
   const total = daysBetween(a.arrival!, a.departure!) + 1;
   const picked = a.attractions!.includes(SURPRISE) ? attractions.map((o) => o.id) : a.attractions!;
@@ -259,7 +259,7 @@ export function send(chat: Chat, raw: string, attractions: Option[]): Chat {
 /** Resposta do assistente à última mensagem da pessoa. */
 export function reply(chat: Chat): Chat {
   if (chat.error) return add({ ...chat, error: undefined }, { from: 'agent', text: chat.error });
-  if (chat.stage === 'ready') return add(chat, { from: 'agent', text: 'Esta é uma prévia de como o roteiro vai aparecer:', card: 'preview' });
+  if (chat.stage === 'ready') return add(chat, { from: 'agent', text: 'Pronto! Esta é a minha sugestão de roteiro:', card: 'preview' });
   if (chat.stage === 'fixing') return add(chat, { from: 'agent', text: 'Sem problema. O que você quer corrigir?' });
   const step = nextStep(chat.answers);
   if (step) return add({ ...chat, stage: 'asking' }, { from: 'agent', text: question(step, chat.answers) });

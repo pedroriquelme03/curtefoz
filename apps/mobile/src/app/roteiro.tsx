@@ -175,7 +175,7 @@ export default function TripChat() {
         <View style={styles.avatar}><MaterialCommunityIcons name="creation" size={22} color={colors.green} /></View>
         <View style={{ flex: 1 }}>
           <Text style={styles.name} accessibilityRole="header">Roteiro Curte Foz</Text>
-          <Text style={styles.status}>{typing ? 'digitando…' : 'assistente virtual'}</Text>
+          <Text style={styles.status}>{typing ? 'digitando…' : 'assistente automático'}</Text>
         </View>
         <Pressable onPress={() => setAsking(true)} accessibilityRole="button" accessibilityLabel="Começar de novo" style={styles.headerButton}>
           <MaterialCommunityIcons name="restart" size={25} color="#FFF" />
@@ -206,7 +206,7 @@ export default function TripChat() {
                         <Text style={styles.text}>{d.items.join(' → ')}</Text>
                       </View>
                     ))}
-                    <Text style={styles.warning}>Exemplo automático. A inteligência artificial ainda não está ligada, então horários, distâncias e preços não foram considerados.</Text>
+                    <Text style={styles.warning}>Sugestão automática: divide os seus atrativos pelos dias. Confira horários, distâncias e preços antes de ir.</Text>
                   </View>
                 )
               ) : null}

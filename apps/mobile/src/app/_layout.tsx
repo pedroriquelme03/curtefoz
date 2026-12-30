@@ -8,6 +8,7 @@ import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
 import { Platform, View } from 'react-native';
 
+import { AccountProvider } from '@/account';
 import { CatalogProvider } from '@/catalog';
 import { FavoritesProvider } from '@/favorites';
 import { colors, fonts } from '@/theme';
@@ -17,6 +18,7 @@ export default function RootLayout() {
   if (!loaded && !error) return null;
   return (
     <CatalogProvider>
+    <AccountProvider>
     <FavoritesProvider>
       {/* No computador, o PWA fica em uma coluna do tamanho de um celular grande. */}
       <View style={Platform.OS === 'web' ? { flex: 1, width: '100%', maxWidth: 600, alignSelf: 'center' } : { flex: 1 }}>
@@ -35,6 +37,7 @@ export default function RootLayout() {
       </Stack>
       </View>
     </FavoritesProvider>
+    </AccountProvider>
     </CatalogProvider>
   );
 }

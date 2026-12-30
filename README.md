@@ -59,7 +59,20 @@ npm run pwa
 
 O script escreve em `src/app/app.html/html.ts` e em `public/` (`sw.js`, `manifest.webmanifest`, `_expo/`, `assets/`, `pwa/`). Não edite esses arquivos à mão.
 
-Testes, com o servidor e o login de teste rodando: `BASE_URL=http://localhost:3000 npm test`.
+Testes, com o servidor e o login de teste rodando: `BASE_URL=http://localhost:3000 npm test`. Os da conta do turista pedem que o site suba também com:
+
+```
+export LOGIN_PROVIDERS=google,apple APPLE_CLIENT_ID=teste APPLE_TEAM_ID=T APPLE_KEY_ID=K APPLE_REVOKE_URL=http://localhost:3200/falso/revogar
+export APPLE_PRIVATE_KEY="$(openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256)"
+```
+
+### Conta do turista
+
+Opcional, com Google ou Apple, só para guardar favoritos. Fica desligada até `LOGIN_PROVIDERS` ser definida. Como ligar, e tudo o que a App Store e o Google Play pedem: [docs/lojas.md](docs/lojas.md).
+
+- `GET /entrar`: começa o login e devolve a pessoa ao site ou ao app.
+- `/api/conta`: quem está logado (`GET`) e exclusão da conta (`DELETE`).
+- `/privacidade`, `/termos`, `/ajuda`, `/excluir-conta`: páginas públicas.
 
 ### Publicar na AWS Amplify (Gen 3)
 

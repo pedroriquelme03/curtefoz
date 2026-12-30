@@ -38,8 +38,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || url.origin !== location.origin) return;
   const path = url.pathname;
 
-  // Painel, links rastreados e API vão sempre direto à rede: nada disso pode ficar guardado aqui.
-  if (/^\/(admin|r|api)(\/|$)/.test(path)) return;
+  // Painel, links rastreados, login e API vão sempre direto à rede: nada disso pode ficar guardado aqui.
+  if (/^\/(admin|r|api|entrar)(\/|$)/.test(path) || url.searchParams.has('amplifygen3_mode')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).catch(async () => (await caches.match('/app.html')) ?? Response.error()));

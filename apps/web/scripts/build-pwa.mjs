@@ -53,6 +53,7 @@ body{margin:0;overflow:hidden;background:#E3F2EA;-webkit-tap-highlight-color:tra
 @supports(height:100dvh){#root{height:100dvh}}
 </style>
 <script>
+(function(){var e=new URLSearchParams(location.search).get('erro');if(e){window.loginError=e;history.replaceState(null,'',location.pathname)}})();
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.installEvent=e;dispatchEvent(new Event('installready'))});
 if('serviceWorker'in navigator)addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(e){console.error('PWA sem modo offline',e)})});
 </script>

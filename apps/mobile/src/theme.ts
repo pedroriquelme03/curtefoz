@@ -11,6 +11,8 @@ export const colors = {
 
   accent: '#FFC629',
 
+  danger: '#B3261E',
+
   ink: '#12291F',
   muted: '#566B61',
 } as const;

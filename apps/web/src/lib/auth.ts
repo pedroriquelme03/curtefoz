@@ -7,9 +7,9 @@ import { cache } from 'react';
 
 import { db } from './db';
 
-const SESSION = /^(__Host-|__Secure-)?amplifygen3\.session_token$/;
+export const SESSION = /^(__Host-|__Secure-)?amplifygen3\.session_token$/;
 
-function backend() {
+export function backend() {
   const url = process.env.AMPLIFY_BACKEND_URL;
   const key = process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY;
   if (!url || !key) throw new Error('AMPLIFY_BACKEND_URL e AMPLIFY_BACKEND_PUBLISHABLE_KEY não definidas');
