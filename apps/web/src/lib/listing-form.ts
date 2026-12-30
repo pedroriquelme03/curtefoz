@@ -1,3 +1,8 @@
+import { isAirbnb } from './outbound';
+
+/** Nesta categoria o contato é o anúncio no Airbnb. */
+export const AIRBNB_CATEGORY = 'casas';
+
 export type Fact = { icon: string; label: string; value: string };
 export type ListingInput = {
   name: string; category: string; summary: string; about: string; tags: string[]; facts: Fact[];
@@ -9,6 +14,7 @@ export type FieldErrors = Partial<Record<'name' | 'category' | 'summary' | 'abou
 export const factIcons: [string, string][] = [
   ['information-outline', 'Informação'], ['clock-outline', 'Horário'], ['cash', 'Preço'], ['map-marker-outline', 'Endereço'],
   ['credit-card-outline', 'Pagamento'], ['translate', 'Idiomas'], ['card-account-details-outline', 'Cadastur / registro'],
+  ['bed-outline', 'Quartos'], ['account-group-outline', 'Hóspedes'],
   ['car', 'Carro'], ['car-estate', 'SUV'], ['van-passenger', 'Van'], ['taxi', 'Táxi'], ['pool', 'Piscina'], ['wifi', 'Wi-Fi'],
   ['coffee-outline', 'Café da manhã'], ['tshirt-crew-outline', 'O que vestir'],
 ];
@@ -27,7 +33,13 @@ export function normalizeWhatsapp(raw: string): string | null {
 export function normalizeWebsite(raw: string): string | null {
   try {
     const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`);
-    return url.protocol === 'https:' && url.hostname.includes('.') && !url.username ? url.toString() : null;
+    if (url.protocol !== 'https:' || !url.hostname.includes('.') || url.username) return null;
+    if (isAirbnb(url.href)) {
+      // O link copiado traz datas e códigos da busca de quem copiou; o turista precisa do anúncio limpo.
+      url.search = '';
+      url.hash = '';
+    }
+    return url.toString();
   } catch {
     return null;
   }
@@ -68,6 +80,9 @@ export function parseListing(form: FormData): { value: ListingInput; errors: Fie
 
   if (!value.category) errors.category = 'Escolha a categoria.';
   if (website && !value.website) errors.website = 'Endereço inválido. Ele precisa começar com https://.';
+  else if (value.category === AIRBNB_CATEGORY && (value.website ? !isAirbnb(value.website) : value.published && !value.sample)) {
+    errors.website = 'Cole o link do anúncio no Airbnb, como https://www.airbnb.com.br/rooms/123.';
+  }
   if (whatsapp && !value.whatsapp) errors.whatsapp = 'Número inválido. Use DDD e número; para outro país, comece com +.';
   if (tags.length > 6 || tags.some((t) => t.length > 24)) errors.tags = 'Use até 6 etiquetas curtas, de até 24 letras.';
   if (facts.length > 8) errors.facts = 'Use até 8 informações.';

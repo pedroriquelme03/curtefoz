@@ -11,6 +11,12 @@ import { outboundUrl, useCatalog } from '@/catalog';
 import { Avatar, CatalogStatus, Cover, Empty, FavoriteButton, Rating, Tag } from '@/components/ui';
 import { colors, fonts, gutter, radius } from '@/theme';
 
+const buttons = {
+  site: { icon: 'open-in-new', label: 'Ir para o site oficial', opens: 'o site do parceiro' },
+  airbnb: { icon: 'open-in-new', label: 'Ver no Airbnb', opens: 'o anúncio no Airbnb' },
+  whatsapp: { icon: 'whatsapp', label: 'Chamar no WhatsApp', opens: 'o WhatsApp do parceiro' },
+} as const;
+
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
 export default function ItemScreen() {
@@ -35,12 +41,13 @@ export default function ItemScreen() {
 
   const category = getCategory(item.category);
   const url = outboundUrl(item);
+  const button = buttons[item.contact ?? (item.category === 'casas' ? 'airbnb' : 'whatsapp')];
 
   const act = async () => {
     if (!url) {
       setNotice(
         item.sample
-          ? `${item.name} é um cadastro de exemplo. No app final, este botão abre o WhatsApp do parceiro e conta o clique.`
+          ? `${item.name} é um cadastro de exemplo. No app final, este botão abre ${button.opens} e conta o clique.`
           : `${item.name} ainda não tem um contato cadastrado.`,
       );
       return;
@@ -93,8 +100,8 @@ export default function ItemScreen() {
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
         <Pressable onPress={act} accessibilityRole="button" style={({ pressed }) => [styles.cta, pressed && { opacity: 0.85 }]}>
-          <MaterialCommunityIcons name={item.contact === 'site' ? 'open-in-new' : 'whatsapp'} size={21} color="#FFF" />
-          <Text style={styles.ctaText}>{item.contact === 'site' ? 'Ir para o site oficial' : 'Chamar no WhatsApp'}</Text>
+          <MaterialCommunityIcons name={button.icon} size={21} color="#FFF" />
+          <Text style={styles.ctaText}>{button.label}</Text>
         </Pressable>
       </View>
 

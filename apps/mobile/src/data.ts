@@ -18,7 +18,7 @@ export type Item = {
   /** Site oficial. Só existe no catálogo de demonstração; na API o destino fica no servidor. */
   site?: string;
   /** Como falar com o parceiro. Vazio quando o cadastro ainda não tem contato. */
-  contact?: 'site' | 'whatsapp' | null;
+  contact?: 'site' | 'airbnb' | 'whatsapp' | null;
   image?: ImageSource | number;
   /** Cadastro fictício, usado só no protótipo. */
   sample?: boolean;
@@ -29,6 +29,7 @@ const categories: Category[] = [
   { id: 'atrativos', label: 'Atrativos', title: 'Atrativos e parques', icon: 'camera' },
   { id: 'restaurantes', label: 'Restaurantes', title: 'Restaurantes', icon: 'silverware-fork-knife' },
   { id: 'hoteis', label: 'Hotéis', title: 'Hotéis e resorts', icon: 'bed' },
+  { id: 'casas', label: 'Casas', title: 'Casas para alugar', icon: 'home' },
   { id: 'motoristas', label: 'Motoristas', title: 'Motoristas privados', icon: 'steering', person: true },
   { id: 'guias', label: 'Guias', title: 'Guias de turismo', icon: 'map-marker-account', person: true },
   { id: 'taxi', label: 'Táxi', title: 'Táxi', icon: 'taxi', person: true },
@@ -103,6 +104,14 @@ const items: Item[] = [
     summary: 'Prático, no centro da cidade', tags: ['Centro', 'Econômico'],
     about: 'Quartos simples a poucos passos de restaurantes e do transporte público.',
     facts: [{ icon: 'wifi', label: 'Estrutura', value: 'Wi-Fi e estacionamento' }, { icon: 'coffee-outline', label: 'Café da manhã', value: 'Incluso' }],
+  },
+
+  {
+    id: 'casa-das-palmeiras', category: 'casas', name: 'Casa das Palmeiras', sample: true, rating: 4.8,
+    image: require('../assets/casa-das-palmeiras.jpg'),
+    summary: 'Casa com quintal para a família', tags: ['Família', 'Garagem'],
+    about: 'Casa inteira com quintal, churrasqueira e garagem, em rua tranquila.',
+    facts: [{ icon: 'account-group-outline', label: 'Hóspedes', value: 'Até 6 pessoas' }, { icon: 'bed-outline', label: 'Quartos', value: '3 quartos' }],
   },
 
   {

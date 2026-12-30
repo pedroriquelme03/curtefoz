@@ -24,6 +24,7 @@ before(async () => {
       `insert into public.listings (id, category_id, name, summary, about, website_url, whatsapp, is_published)
        values ($1, 'motoristas', 'Zé & Cia', 's', 'a', $2, $3, $4)`, [id, site, whatsapp, published]);
   await add('teste-site', 'https://example.com/a?x=1', null, true);
+  await add('teste-airbnb', 'https://www.airbnb.com.br/rooms/123', null, true);
   await add('teste-zap', null, '5545999990000', true);
   await add('teste-oculto', 'https://example.com/', null, false);
   await add('teste-sem-contato', null, null, true);
@@ -35,7 +36,10 @@ test('catálogo traz categorias e cadastros publicados, sem telefone', async () 
   assert.equal(res.status, 200);
   const text = await res.text();
   const { categories, items } = JSON.parse(text);
-  assert.equal(categories.length, 7);
+  assert.equal(categories.length, 8);
+  assert.equal(items.find((i) => i.id === 'teste-site').contact, 'site');
+  assert.equal(items.find((i) => i.id === 'teste-airbnb').contact, 'airbnb');
+  assert.ok(!text.includes('airbnb.com') && !text.includes('website_url'));
   assert.ok(items.some((i) => i.id === 'cataratas-do-iguacu'));
   assert.equal(items.find((i) => i.id === 'teste-zap').contact, 'whatsapp');
   assert.ok(!items.some((i) => i.id === 'teste-oculto'));
@@ -49,6 +53,14 @@ test('site: conta o clique e redireciona com UTM, mantendo os parâmetros', asyn
     'https://example.com/a?x=1&utm_source=curtefoz&utm_medium=app&utm_campaign=motoristas&utm_content=teste-site');
   assert.match(res.headers.get('cache-control'), /no-store/);
   assert.deepEqual(await clicks('teste-site'), [{ channel: 'site', platform: 'ios' }]);
+});
+
+test('airbnb: abre o anúncio e conta o clique', async () => {
+  const res = await open('/r/teste-airbnb?p=ios');
+  assert.equal(res.status, 302);
+  const url = new URL(res.headers.get('location'));
+  assert.equal(url.origin + url.pathname, 'https://www.airbnb.com.br/rooms/123');
+  assert.equal((await clicks('teste-airbnb')).length, 1);
 });
 
 test('whatsapp: abre a conversa com mensagem pronta; plataforma estranha vira "outro"', async () => {

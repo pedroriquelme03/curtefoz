@@ -2,7 +2,7 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 
-import { factIcons, type Fact, type FieldErrors } from '@/lib/listing-form';
+import { AIRBNB_CATEGORY, factIcons, type Fact, type FieldErrors } from '@/lib/listing-form';
 import { deleteListing, saveListing, type SaveState } from '../../actions';
 
 export type ListingValues = {
@@ -49,6 +49,8 @@ export function ListingForm({ id, listing, categories }: { id: string | null; li
   const [photo, setPhoto] = useState<{ blob: Blob; url: string }>();
   const [photoError, setPhotoError] = useState<string>();
   const [shrinking, setShrinking] = useState(false);
+  const [category, setCategory] = useState(listing?.category_id ?? '');
+  const airbnb = category === AIRBNB_CATEGORY;
   const [removed, setRemoved] = useState(false);
 
   useEffect(() => {
@@ -95,7 +97,7 @@ export function ListingForm({ id, listing, categories }: { id: string | null; li
         </Field>
         <div className="two">
           <Field id="category" label="Categoria" error={errors.category}>
-            <select {...describe('category', errors)} defaultValue={listing?.category_id ?? ''}>
+            <select {...describe('category', errors)} value={category} onChange={(event) => setCategory(event.target.value)}>
               <option value="" disabled>Escolha</option>
               {categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
             </select>
@@ -131,10 +133,10 @@ export function ListingForm({ id, listing, categories }: { id: string | null; li
 
       <fieldset>
         <legend>Contato</legend>
-        <p className="hint">Com os dois preenchidos, o botão do app abre o site.</p>
+        <p className="hint">{airbnb ? 'O botão do app abre o anúncio no Airbnb.' : 'Com os dois preenchidos, o botão do app abre o site.'}</p>
         <div className="two">
-          <Field id="website" label="Site" error={errors.website}>
-            <input {...describe('website', errors)} inputMode="url" placeholder="https://" defaultValue={listing?.website_url ?? ''} />
+          <Field id="website" label={airbnb ? 'Link do Airbnb' : 'Site'} error={errors.website}>
+            <input {...describe('website', errors)} inputMode="url" placeholder={airbnb ? 'https://www.airbnb.com.br/rooms/…' : 'https://'} defaultValue={listing?.website_url ?? ''} />
           </Field>
           <Field id="whatsapp" label="WhatsApp" hint="Com DDD. De outro país, comece com +." error={errors.whatsapp}>
             <input {...describe('whatsapp', errors)} type="tel" placeholder="(45) 99999-0000" defaultValue={listing?.whatsapp ? `+${listing.whatsapp}` : ''} />

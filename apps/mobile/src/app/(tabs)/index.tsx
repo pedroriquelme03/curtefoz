@@ -59,6 +59,7 @@ export default function Home() {
         <Section title="Onde comer" category="restaurantes" />
         <Section title="Guias de turismo" category="guias" />
         <Section title="Onde ficar" category="hoteis" />
+        <Section title="Casas para alugar" category="casas" />
         </>)}
       </View>
     </ScrollView>

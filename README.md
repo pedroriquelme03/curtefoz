@@ -105,4 +105,5 @@ Fotos ilustrativas do Unsplash (licença Unsplash), em `apps/mobile/assets/` e `
 - `sabor-do-levante.jpg`: photo-1555939594-58d7cb561ad1
 - `resort-mata-verde.jpg`: photo-1566073771259-6a8506099945
 - `hotel-avenida-foz.jpg`: photo-1611892440504-42a792e24d32
+- `casa-das-palmeiras.jpg`: photo-1568605114967-8130f3a36994
 - `emporio-da-mata.jpg`: photo-1528698827591-e19ccd7bc23d

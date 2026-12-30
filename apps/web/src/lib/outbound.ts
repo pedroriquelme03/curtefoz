@@ -19,6 +19,14 @@ export function destinationFor(listing: Contact): Destination | undefined {
   }
 }
 
+const AIRBNB = /^(?:[a-z0-9-]+\.)*(?:airbnb\.[a-z]{2,3}(?:\.[a-z]{2})?|abnb\.me)$/i;
+
+export const isAirbnb = (url: string) => AIRBNB.test(new URL(url).hostname);
+
+/** O que o app precisa saber para escrever o botão, sem receber o endereço nem o telefone. */
+export const contactFor = (site: string | null, whatsapp: string | null) =>
+  site ? (isAirbnb(site) ? 'airbnb' : 'site') : whatsapp ? 'whatsapp' : null;
+
 const BOTS = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|slurp|curl|wget|monitor/i;
 
 /** Robôs e pré-visualizações de link são redirecionados, mas não contam como clique. */
