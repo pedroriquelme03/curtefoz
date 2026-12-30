@@ -48,6 +48,17 @@ export AMPLIFY_BACKEND_URL=http://localhost:3200 AMPLIFY_BACKEND_PUBLISHABLE_KEY
 
 Entre com `admin@teste.local` e `senha-de-teste-123`.
 
+### PWA
+
+O mesmo app do celular, instalável pelo navegador e servido em `/` por este site. Depois de mudar algo em `apps/mobile`, gere de novo e faça commit do resultado:
+
+```
+cd apps/web
+npm run pwa
+```
+
+O script escreve em `src/app/app.html/html.ts` e em `public/` (`sw.js`, `manifest.webmanifest`, `_expo/`, `assets/`, `pwa/`). Não edite esses arquivos à mão.
+
 Testes, com o servidor e o login de teste rodando: `BASE_URL=http://localhost:3000 npm test`.
 
 ### Publicar na AWS Amplify (Gen 3)
@@ -97,7 +108,7 @@ Mudança no banco é sempre um arquivo novo em `migrations/`; nunca edite um já
 - `apps/mobile/src/trip.ts`: perguntas e regras do chat de roteiro. A IA entra no lugar de `preview()`, recebendo um `TripRequest`; testes com `npm test`
 - `apps/mobile/src/app/`: telas
 
-Os cadastros com `sample: true` são fictícios. A foto `hero-cataratas.jpg` foi recortada do layout de referência e é provisória: troque por uma com direito de uso antes de publicar.
+Os cadastros com `sample: true` são fictícios. A foto `hero-cataratas.jpg` é do Pexels (licença Pexels, foto 31833569).
 
 Fotos ilustrativas do Unsplash (licença Unsplash), em `apps/mobile/assets/` e `apps/web/public/listings/`:
 

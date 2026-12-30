@@ -4,7 +4,7 @@ import * as Linking from 'expo-linking';
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { mapUrl, outboundUrl, useCatalog } from '@/catalog';
@@ -57,7 +57,9 @@ export default function ItemScreen() {
       return;
     }
     try {
-      await Linking.openURL(url);
+      // Na web, outra aba: na mesma, a pessoa sairia do app.
+      if (Platform.OS === 'web') window.open(url, '_blank', 'noopener');
+      else await Linking.openURL(url);
     } catch {
       setNotice('Não foi possível abrir o link. Confira sua conexão e tente de novo.');
     }

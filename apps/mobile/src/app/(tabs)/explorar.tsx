@@ -49,7 +49,7 @@ export default function Explore() {
 const styles = StyleSheet.create({
   title: { fontFamily: fonts.title, fontSize: 28, color: colors.ink, paddingHorizontal: gutter },
   search: { height: 52, marginHorizontal: gutter, marginTop: 10, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: radius.pill, backgroundColor: colors.surface },
-  input: { flex: 1, minWidth: 0, height: '100%', fontFamily: fonts.body, fontSize: 15, color: colors.ink },
+  input: { flex: 1, minWidth: 0, height: '100%', fontFamily: fonts.body, fontSize: 16, color: colors.ink },
   chips: { paddingHorizontal: gutter, paddingVertical: 14, gap: 8 },
   list: { paddingHorizontal: gutter, paddingBottom: 32, gap: 20 },
 });

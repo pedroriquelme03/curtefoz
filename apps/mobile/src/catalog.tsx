@@ -4,8 +4,13 @@ import { Platform } from 'react-native';
 
 import { demoCatalog, searchItems, type Catalog, type Category, type Item } from './data';
 
-/** Endereço do servidor (apps/web). Sem ele, o app usa o catálogo de demonstração. */
-const API = process.env.EXPO_PUBLIC_API_URL?.replace(/\/+$/, '');
+/**
+ * Endereço do servidor (apps/web). Sem ele, o app usa o catálogo de demonstração.
+ * No PWA é "/": app e servidor ficam no mesmo endereço, e API vira ''.
+ */
+const server = process.env.EXPO_PUBLIC_API_URL;
+const LIVE = !!server;
+const API = (server ?? '').replace(/\/+$/, '');
 const KEY = 'curtefoz:catalogo:v1';
 const TIMEOUT = 20_000; // o banco dorme sem uso e leva alguns segundos para acordar
 
@@ -21,7 +26,7 @@ type Value = Catalog & {
 
 type ApiItem = Omit<Item, 'image' | 'site'> & { image: string | null };
 
-// Única foto que ainda não vem do servidor: é provisória e não deve ser publicada na web.
+// Já vem dentro do app, por ser a foto da home.
 const bundled: Record<string, number> = { 'cataratas-do-iguacu': require('../assets/hero-cataratas.jpg') };
 
 const fromApi = (data: { categories: Category[]; items: ApiItem[] }): Catalog => ({
@@ -50,12 +55,12 @@ async function download() {
 const Context = createContext<Value | null>(null);
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
-  const [catalog, setCatalog] = useState<Catalog | undefined>(API ? undefined : demoCatalog);
+  const [catalog, setCatalog] = useState<Catalog | undefined>(LIVE ? undefined : demoCatalog);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!API) return;
+    if (!LIVE) return;
     let active = true;
     let fresh = false;
     setFailed(false);
@@ -96,7 +101,7 @@ export function useCatalog() {
 /** Endereço que o botão de contato abre: o link rastreado do servidor ou, na demonstração, o site com UTM. */
 export function outboundUrl(item: Item): string | undefined {
   if (!item.contact) return undefined;
-  if (API) return `${API}/r/${item.id}?p=${Platform.OS}`;
+  if (LIVE) return `${API}/r/${item.id}?p=${Platform.OS}`;
   if (!item.site) return undefined;
   return `${item.site}?utm_source=curtefoz&utm_medium=app&utm_campaign=${item.category}&utm_content=${item.id}`;
 }
@@ -104,6 +109,6 @@ export function outboundUrl(item: Item): string | undefined {
 /** Rota no Google Maps, também pelo link rastreado quando há servidor. */
 export function mapUrl(item: Item): string | undefined {
   if (!item.location) return undefined;
-  if (API) return `${API}/r/${item.id}?d=mapa&p=${Platform.OS}`;
+  if (LIVE) return `${API}/r/${item.id}?d=mapa&p=${Platform.OS}`;
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(item.location)}`;
 }

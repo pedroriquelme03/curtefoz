@@ -2,6 +2,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { InstallCard } from '@/components/Install';
 import type { IconName } from '@/data';
 import { colors, fonts, gutter, radius } from '@/theme';
 
@@ -17,6 +18,7 @@ export default function Profile() {
     <ScrollView contentContainerStyle={{ padding: gutter, paddingTop: insets.top + 16, gap: 12 }}>
       <Text style={styles.title} accessibilityRole="header">Perfil</Text>
       <Text style={styles.text}>Você não precisa de conta para usar o Curte Foz.</Text>
+      <InstallCard />
       {rows.map((r) => (
         <View key={r.title} style={styles.row}>
           <MaterialCommunityIcons name={r.icon} size={24} color={colors.green} />

@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { InstallCard } from '@/components/Install';
 import { Promo } from '@/components/Promo';
 import { useCatalog } from '@/catalog';
 import { CatalogStatus, openCategory, Section } from '@/components/ui';
@@ -26,7 +27,7 @@ export default function Home() {
       <View style={[styles.hero, { height: 360 + insets.top }]}>
         <Image source={require('../../../assets/hero-cataratas.jpg')} style={styles.photo} contentFit="cover"
           accessibilityLabel="Cataratas do Iguaçu" />
-        <LinearGradient colors={['#0B5E9F', '#2D74AE', 'rgba(74,128,172,0)']} locations={[0, 0.6, 1]}
+        <LinearGradient colors={['rgba(8,56,104,0.75)', 'rgba(8,56,104,0.45)', 'rgba(8,56,104,0)']} locations={[0, 0.6, 1]}
           style={[styles.sky, { height: 170 + insets.top }]} />
         <View style={[styles.heroText, { paddingTop: insets.top + 28 }]}>
           <Text style={styles.welcome}>Bem-vindo a</Text>
@@ -54,6 +55,7 @@ export default function Home() {
           ))}
         </ScrollView>
         <Promo />
+        <InstallCard dismissible />
         <Section title="Mais procurados" category="atrativos" />
         <Section title="Cachoeiras" category="cachoeiras" />
         <Section title="Motoristas privados" category="motoristas" />
@@ -70,13 +72,13 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   hero: { backgroundColor: '#0B5E9F' },
-  photo: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 262 },
+  photo: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   sky: { position: 'absolute', left: 0, right: 0, top: 0 },
   heroText: { paddingHorizontal: gutter },
   welcome: { fontFamily: fonts.medium, fontSize: 19, color: '#FFF' },
   city: { fontFamily: fonts.title, fontSize: 34, lineHeight: 44, color: '#FFF' },
   search: { position: 'absolute', left: gutter, right: gutter, bottom: 52, height: 54, flexDirection: 'row', borderRadius: radius.pill, backgroundColor: '#FFF', overflow: 'hidden' },
-  input: { flex: 1, minWidth: 0, paddingHorizontal: 20, fontFamily: fonts.body, fontSize: 15, color: colors.ink },
+  input: { flex: 1, minWidth: 0, paddingHorizontal: 20, fontFamily: fonts.body, fontSize: 16, color: colors.ink },
   searchButton: { width: 60, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
   sheet: { marginTop: -28, paddingTop: 28, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, backgroundColor: colors.base },
   categories: { paddingHorizontal: gutter - 8, gap: 2 },

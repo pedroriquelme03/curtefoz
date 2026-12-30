@@ -8,6 +8,8 @@ import type { CategoryId, IconName } from '@/data';
 import { colors, fonts, gutter, radius } from '@/theme';
 import { openCategory } from './ui';
 
+const MAX_WIDTH = 600;
+
 const promos: { kicker: string; title: string; cta: string; icon: IconName; category?: CategoryId }[] = [
   { kicker: 'Não sabe por onde começar?', title: 'Monte seu roteiro conversando', cta: 'Montar roteiro', icon: 'creation' },
   { kicker: 'Grupo, bagagem ou fronteira?', title: 'Motorista privado para o seu roteiro', cta: 'Ver motoristas', icon: 'van-passenger', category: 'motoristas' },
@@ -16,10 +18,11 @@ const promos: { kicker: string; title: string; cta: string; icon: IconName; cate
 ];
 
 export function Promo() {
-  const { width } = useWindowDimensions();
+  const screen = useWindowDimensions().width;
+  const [width, setWidth] = useState(Math.min(screen, MAX_WIDTH));
   const [page, setPage] = useState(0);
   return (
-    <View style={{ marginTop: 26 }}>
+    <View style={{ marginTop: 26 }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={32}
         onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}>
         {promos.map((p) => (

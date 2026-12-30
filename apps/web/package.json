@@ -8,6 +8,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "db:local": "node scripts/db-local.mjs",
+    "pwa": "node scripts/build-pwa.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {

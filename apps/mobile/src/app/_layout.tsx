@@ -6,6 +6,7 @@ import { Poppins_700Bold } from '@expo-google-fonts/poppins/700Bold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router/stack';
 import { StatusBar } from 'expo-status-bar';
+import { Platform, View } from 'react-native';
 
 import { CatalogProvider } from '@/catalog';
 import { FavoritesProvider } from '@/favorites';
@@ -17,6 +18,8 @@ export default function RootLayout() {
   return (
     <CatalogProvider>
     <FavoritesProvider>
+      {/* No computador, o PWA fica em uma coluna do tamanho de um celular grande. */}
+      <View style={Platform.OS === 'web' ? { flex: 1, width: '100%', maxWidth: 600, alignSelf: 'center' } : { flex: 1 }}>
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -30,6 +33,7 @@ export default function RootLayout() {
         <Stack.Screen name="roteiro" options={{ headerShown: false }} />
         <Stack.Screen name="item/[id]" options={{ headerShown: false }} />
       </Stack>
+      </View>
     </FavoritesProvider>
     </CatalogProvider>
   );
