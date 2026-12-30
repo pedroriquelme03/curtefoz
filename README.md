@@ -21,6 +21,8 @@ Sem configuração, o app abre em modo demonstração. Para usar o servidor, cop
 Next.js com Postgres:
 
 - `GET /api/catalog`: categorias e cadastros publicados. O telefone do parceiro nunca aparece aqui.
+- `/admin`: painel de cadastros, fotos e relatório de cliques.
+- `GET /img/:id`: foto enviada pelo painel.
 - `GET /r/:id`: conta o clique e redireciona para o site (com UTM) ou para o WhatsApp. Não guarda IP nem dados do turista.
 
 Rodar localmente, com um Postgres no computador:
@@ -33,7 +35,20 @@ npm run db:local
 npm run dev
 ```
 
-Testes, com o servidor rodando e a mesma `DATABASE_URL`: `npm test`.
+O painel também precisa de um serviço de login. Para testar no computador, há um de mentira, só local:
+
+```
+# em outro terminal, com a mesma DATABASE_URL
+APP_ORIGIN=http://localhost:3000 node test/auth-server.mjs
+
+# no terminal do site, antes do npm run dev
+psql "$DATABASE_URL" -c "insert into public.admins (email) values ('admin@teste.local') on conflict do nothing"
+export AMPLIFY_BACKEND_URL=http://localhost:3200 AMPLIFY_BACKEND_PUBLISHABLE_KEY=hpk_v1.local
+```
+
+Entre com `admin@teste.local` e `senha-de-teste-123`.
+
+Testes, com o servidor e o login de teste rodando: `BASE_URL=http://localhost:3000 npm test`.
 
 ### Publicar na AWS Amplify (Gen 3)
 
@@ -49,16 +64,30 @@ O deploy cria o app e o banco e aplica `migrations/`. Para carregar os cadastros
 
 ```
 cd apps/web
-aws amplifygen3 db query --file seed.sql --env preview
+aws amplifygen3 backend seed --file seed.sql --env preview
 ```
+
+Os comandos `backend seed` e `db query` precisam do Docker (ou Finch) aberto, ou do `psql` 16+ indicado com `--psql /caminho/do/psql`.
+
+### Dar acesso ao painel
+
+Não existe cadastro público. Cada pessoa precisa de duas coisas: uma conta e o e-mail (em minúsculas) na lista de administradores. A senha tem no mínimo 12 caracteres.
+
+```
+read -rs SENHA
+printf %s "$SENHA" | aws amplifygen3 backend user create --email pessoa@exemplo.com --email-verified --env preview
+aws amplifygen3 db query "insert into public.admins (email) values ('pessoa@exemplo.com')" --env preview
+```
+
+Depois entre em `https://<endereço do site>/admin`. Para tirar o acesso, na hora:
+
+```
+aws amplifygen3 db query "delete from public.admins where email = 'pessoa@exemplo.com'" --env preview
+```
+
+As fotos são reduzidas no navegador (até 1600 px) e ficam no próprio Postgres. Se o catálogo passar de alguns milhares de fotos, vale mover para o S3.
 
 Mudança no banco é sempre um arquivo novo em `migrations/`; nunca edite um já publicado.
-
-### Ver os cliques
-
-```
-aws amplifygen3 db query "select listing_id, channel, count(*) from public.link_clicks where created_at > now() - interval '30 days' group by 1, 2 order by 3 desc" --env preview
-```
 
 ## Onde mexer
 

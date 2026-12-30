@@ -11,11 +11,13 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
+    "@aws-amplifygen3/auth-js": "^1.0.0",
     "@aws-amplifygen3/db-js": "^1.0.0",
     "next": "16.5.3",
     "pg": "^8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^20",

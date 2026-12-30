@@ -5,7 +5,16 @@
     "build": "npx @aws-amplifygen3/adapter-nextjs",
     "output_directory": ".amplify"
   },
-  "backend": {},
+  "backend": {
+    "auth": {
+      "appName": "Curte Foz",
+      "emailAndPassword": {
+        "enabled": true,
+        "disableSignUp": true,
+        "minPasswordLength": 12
+      }
+    }
+  },
   "env": {
     "production": {},
     "preview": {}
