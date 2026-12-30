@@ -3,12 +3,16 @@ import { isAirbnb } from './outbound';
 /** Nesta categoria o contato é o anúncio no Airbnb. */
 export const AIRBNB_CATEGORY = 'casas';
 
+/** Nesta categoria os serviços são marcados em uma lista, para os filtros do app ficarem iguais em todos os lugares. */
+export const SERVICES_CATEGORY = 'mochileiros';
+export const services = ['Água', 'Esgoto', 'Gás', 'Energia', 'Banheiro', 'Camping', 'Estacionamento', 'Wi-Fi'];
+
 export type Fact = { icon: string; label: string; value: string };
 export type ListingInput = {
   name: string; category: string; summary: string; about: string; tags: string[]; facts: Fact[];
-  website: string | null; whatsapp: string | null; position: number; sample: boolean; published: boolean;
+  website: string | null; whatsapp: string | null; location: string | null; position: number; sample: boolean; published: boolean;
 };
-export type FieldErrors = Partial<Record<'name' | 'category' | 'summary' | 'about' | 'tags' | 'facts' | 'website' | 'whatsapp' | 'position' | 'photo', string>>;
+export type FieldErrors = Partial<Record<'name' | 'category' | 'summary' | 'about' | 'tags' | 'facts' | 'website' | 'whatsapp' | 'location' | 'position' | 'photo', string>>;
 
 /** Ícones que existem no app (MaterialCommunityIcons). */
 export const factIcons: [string, string][] = [
@@ -57,7 +61,7 @@ export function parseListing(form: FormData): { value: ListingInput; errors: Fie
 
   const website = text('website');
   const whatsapp = text('whatsapp');
-  const tags = [...new Set(text('tags').split(',').map((t) => t.trim()).filter(Boolean))];
+  const tags = [...new Set([...form.getAll('service').map(String), ...text('tags').split(',')].map((t) => t.trim()).filter(Boolean))];
   const icons = form.getAll('factIcon').map(String);
   const labels = form.getAll('factLabel').map((v) => String(v).trim());
   const values = form.getAll('factValue').map((v) => String(v).trim());
@@ -74,17 +78,19 @@ export function parseListing(form: FormData): { value: ListingInput; errors: Fie
     tags, facts, position,
     website: website ? normalizeWebsite(website) : null,
     whatsapp: whatsapp ? normalizeWhatsapp(whatsapp) : null,
+    location: text('location') || null,
     sample: form.get('sample') === 'on',
     published: form.get('published') === 'on',
   };
 
+  if (text('location').length > 200) errors.location = 'Use até 200 caracteres.';
   if (!value.category) errors.category = 'Escolha a categoria.';
   if (website && !value.website) errors.website = 'Endereço inválido. Ele precisa começar com https://.';
   else if (value.category === AIRBNB_CATEGORY && (value.website ? !isAirbnb(value.website) : value.published && !value.sample)) {
     errors.website = 'Cole o link do anúncio no Airbnb, como https://www.airbnb.com.br/rooms/123.';
   }
   if (whatsapp && !value.whatsapp) errors.whatsapp = 'Número inválido. Use DDD e número; para outro país, comece com +.';
-  if (tags.length > 6 || tags.some((t) => t.length > 24)) errors.tags = 'Use até 6 etiquetas curtas, de até 24 letras.';
+  if (tags.length > 14 || tags.some((t) => t.length > 24)) errors.tags = 'Use até 14 etiquetas curtas, de até 24 letras.';
   if (facts.length > 8) errors.facts = 'Use até 8 informações.';
   else if (facts.some((f) => !f.label || !f.value)) errors.facts = 'Preencha o título e o texto de cada informação.';
   else if (facts.some((f) => f.label.length > 40 || f.value.length > 120 || !factIcons.some(([id]) => id === f.icon))) errors.facts = 'Há uma informação longa demais ou com ícone inválido.';

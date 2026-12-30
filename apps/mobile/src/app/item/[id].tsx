@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { outboundUrl, useCatalog } from '@/catalog';
+import { mapUrl, outboundUrl, useCatalog } from '@/catalog';
 import { Avatar, CatalogStatus, Cover, Empty, FavoriteButton, Rating, Tag } from '@/components/ui';
 import { colors, fonts, gutter, radius } from '@/theme';
 
@@ -43,7 +43,11 @@ export default function ItemScreen() {
   const url = outboundUrl(item);
   const button = buttons[item.contact ?? (item.category === 'casas' ? 'airbnb' : 'whatsapp')];
 
-  const act = async () => {
+  const map = mapUrl(item);
+  // Lugar público (cachoeira, mirante) só tem o mapa; aí ele vira o botão principal.
+  const contactless = !item.contact && !!map;
+
+  const act = async (url: string | undefined) => {
     if (!url) {
       setNotice(
         item.sample
@@ -77,6 +81,15 @@ export default function ItemScreen() {
           </View>
           <Text style={styles.about}>{item.about}</Text>
           <View style={styles.facts}>
+            {item.location && (
+              <View style={styles.fact}>
+                <MaterialCommunityIcons name="map-marker-outline" size={22} color={colors.green} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.factLabel}>Localização</Text>
+                  <Text style={styles.factValue}>{item.location}</Text>
+                </View>
+              </View>
+            )}
             {item.facts.map((f) => (
               <View key={f.label} style={styles.fact}>
                 <MaterialCommunityIcons name={f.icon} size={22} color={colors.green} />
@@ -99,10 +112,15 @@ export default function ItemScreen() {
       </View>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        <Pressable onPress={act} accessibilityRole="button" style={({ pressed }) => [styles.cta, pressed && { opacity: 0.85 }]}>
-          <MaterialCommunityIcons name={button.icon} size={21} color="#FFF" />
-          <Text style={styles.ctaText}>{button.label}</Text>
+        <Pressable onPress={() => act(contactless ? map : url)} accessibilityRole="button" style={({ pressed }) => [styles.cta, { flex: 1 }, pressed && { opacity: 0.85 }]}>
+          <MaterialCommunityIcons name={contactless ? 'directions' : button.icon} size={21} color="#FFF" />
+          <Text style={styles.ctaText}>{contactless ? 'Como chegar' : button.label}</Text>
         </Pressable>
+        {map && !contactless && (
+          <Pressable onPress={() => act(map)} accessibilityRole="button" accessibilityLabel="Como chegar" style={({ pressed }) => [styles.route, pressed && { opacity: 0.7 }]}>
+            <MaterialCommunityIcons name="directions" size={26} color={colors.green} />
+          </Pressable>
+        )}
       </View>
 
       <Modal visible={!!notice} transparent animationType="fade" onRequestClose={() => setNotice(undefined)}>
@@ -135,7 +153,8 @@ const styles = StyleSheet.create({
   factLabel: { fontFamily: fonts.body, fontSize: 13, color: colors.muted },
   factValue: { fontFamily: fonts.strong, fontSize: 15, color: colors.ink },
   sample: { marginTop: 16, fontFamily: fonts.body, fontSize: 13, color: colors.muted },
-  footer: { paddingHorizontal: gutter, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.base },
+  route: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.greenSoft },
+  footer: { flexDirection: 'row', gap: 10, paddingHorizontal: gutter, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.base },
   cta: { height: 54, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.green },
   ctaText: { fontFamily: fonts.strong, fontSize: 16, color: '#FFF' },
   backdrop: { flex: 1, justifyContent: 'center', padding: 28, backgroundColor: 'rgba(7,35,23,0.6)' },

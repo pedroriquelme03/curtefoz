@@ -55,11 +55,13 @@ export default function Home() {
         </ScrollView>
         <Promo />
         <Section title="Mais procurados" category="atrativos" />
+        <Section title="Cachoeiras" category="cachoeiras" />
         <Section title="Motoristas privados" category="motoristas" />
         <Section title="Onde comer" category="restaurantes" />
         <Section title="Guias de turismo" category="guias" />
         <Section title="Onde ficar" category="hoteis" />
         <Section title="Casas para alugar" category="casas" />
+        <Section title="Mochileiros e motorhome" category="mochileiros" />
         </>)}
       </View>
     </ScrollView>

@@ -12,7 +12,7 @@ export default async function EditListing({ params, searchParams }: { params: Pr
   const [categories, listing] = await Promise.all([
     pool.query('select id, label from public.categories order by position'),
     pool.query<ListingValues & { updated_by: string | null; updated: string }>(
-      `select name, category_id, summary, about, tags, facts, website_url, whatsapp, image_url, position, is_sample, is_published, updated_by,
+      `select name, category_id, summary, about, tags, facts, website_url, whatsapp, location, image_url, position, is_sample, is_published, updated_by,
               to_char(updated_at at time zone 'America/Sao_Paulo', 'DD/MM/YYYY "às" HH24:MI') as updated
        from public.listings where id = $1`, [id]),
   ]);

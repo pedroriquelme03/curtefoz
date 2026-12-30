@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useCatalog } from '@/catalog';
-import type { Item } from '@/data';
+import type { IconName, Item } from '@/data';
 import { useFavorites } from '@/favorites';
 import { colors, fonts, gutter, radius } from '@/theme';
 
@@ -65,6 +65,7 @@ export function PlaceCard({ item, wide }: { item: Item; wide?: boolean }) {
           <Rating value={item.rating} />
         </View>
         <Text style={styles.summary} numberOfLines={2}>{item.summary}</Text>
+        {wide && item.tags.some((t) => serviceIcons[t]) && <View style={[styles.tags, { marginTop: 8 }]}>{item.tags.map((t) => <Tag key={t} label={t} />)}</View>}
       </Pressable>
       <View style={styles.cardFavorite}><FavoriteButton id={item.id} name={item.name} /></View>
     </View>
@@ -105,8 +106,17 @@ export function ItemCard({ item }: { item: Item }) {
   return getCategory(item.category)?.person ? <PersonCard item={item} wide /> : <PlaceCard item={item} wide />;
 }
 
+/** Serviços de apoio a viajantes ganham ícone, para bater o olho e achar. */
+const serviceIcons: Record<string, IconName> = {
+  Água: 'water', Esgoto: 'pipe', Gás: 'gas-cylinder', Energia: 'power-plug', Banheiro: 'shower',
+  Camping: 'tent', Estacionamento: 'parking', 'Wi-Fi': 'wifi',
+};
+
 export const Tag = ({ label }: { label: string }) => (
-  <View style={styles.tag}><Text style={styles.tagText}>{label}</Text></View>
+  <View style={styles.tag}>
+    {serviceIcons[label] && <MaterialCommunityIcons name={serviceIcons[label]} size={14} color={colors.greenDark} />}
+    <Text style={styles.tagText}>{label}</Text>
+  </View>
 );
 
 export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress: () => void }) {
@@ -180,7 +190,7 @@ const styles = StyleSheet.create({
   avatar: { borderRadius: radius.pill, backgroundColor: colors.greenSoft, alignItems: 'center', justifyContent: 'center' },
   avatarText: { fontFamily: fonts.heading, color: colors.green },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  tag: { backgroundColor: colors.greenSoft, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.greenSoft, borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 5 },
   tagText: { fontFamily: fonts.medium, fontSize: 12, color: colors.greenDark },
   chip: { height: 44, justifyContent: 'center', paddingHorizontal: 18, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.base },
   chipText: { fontFamily: fonts.medium, fontSize: 14, color: colors.ink },

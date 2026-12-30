@@ -18,7 +18,7 @@ export default async function Listings({ searchParams }: { searchParams: Promise
     pool.query<{ id: string; label: string }>('select id, label from public.categories order by position'),
     pool.query<Row>(
       `select l.id, l.name, c.label as category, l.image_url, l.is_published, l.is_sample,
-              (l.website_url is not null or l.whatsapp is not null) as has_contact,
+              (l.website_url is not null or l.whatsapp is not null or l.location is not null) as has_contact,
               (select count(*)::int from public.link_clicks k where k.listing_id = l.id and k.created_at > now() - interval '30 days') as clicks
        from public.listings l join public.categories c on c.id = l.category_id
        where ($1 = '' or position(lower($1) in lower(l.name)) > 0) and ($2 = '' or l.category_id = $2)

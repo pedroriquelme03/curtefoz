@@ -11,24 +11,27 @@ export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const { byCategory, getCategory, status } = useCatalog();
-  const [tag, setTag] = useState<string>();
+  const [picked, setPicked] = useState<string[]>([]);
   const category = getCategory(id);
   if (status !== 'ready') return <CatalogStatus />;
   if (!category) return <Empty icon="magnify" title="Categoria não encontrada" text="Volte e escolha outra categoria." />;
 
   const all = byCategory(category.id);
-  const tags = [...new Set(all.flatMap((i) => i.tags))];
+  // Vários filtros valem juntos (água e esgoto). Só aparecem os que ainda têm resultado.
+  const items = all.filter((i) => picked.every((t) => i.tags.includes(t)));
+  const tags = [...new Set(all.flatMap((i) => i.tags))].filter((t) => items.some((i) => i.tags.includes(t)));
+  const toggle = (t: string) => setPicked((old) => (old.includes(t) ? old.filter((x) => x !== t) : [...old, t]));
 
   return (
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title: category.title }} />
       <View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          <Chip label="Todos" active={!tag} onPress={() => setTag(undefined)} />
-          {tags.map((t) => <Chip key={t} label={t} active={tag === t} onPress={() => setTag(t)} />)}
+          <Chip label="Todos" active={!picked.length} onPress={() => setPicked([])} />
+          {tags.map((t) => <Chip key={t} label={t} active={picked.includes(t)} onPress={() => toggle(t)} />)}
         </ScrollView>
       </View>
-      <FlatList data={tag ? all.filter((i) => i.tags.includes(tag)) : all} keyExtractor={(i) => i.id}
+      <FlatList data={items} keyExtractor={(i) => i.id}
         renderItem={({ item }) => <ItemCard item={item} />}
         ListEmptyComponent={<Empty icon="magnify" title="Nada por aqui ainda" text="Em breve teremos cadastros nesta categoria." />}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }]} />

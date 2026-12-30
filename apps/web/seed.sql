@@ -21,3 +21,12 @@ values
   ('taxi-ponto-centro', 'taxi', 'Ponto Central', 'Táxi no centro, 24 horas', 'Ponto de táxi com carros a qualquer hora.', array['24 horas', 'Aeroporto'], '[{"icon":"taxi","label":"Veículo","value":"Sedã, 4 lugares"},{"icon":"credit-card-outline","label":"Pagamento","value":"Pix, cartão e dinheiro"}]', null, null, 4.5, true, true, 15),
   ('emporio-da-mata', 'lojas', 'Empório da Mata', 'Artesanato e lembranças da região', 'Peças de artesãos locais, cafés e doces para levar.', array['Artesanato', 'Presentes'], '[{"icon":"clock-outline","label":"Horário","value":"9h às 19h"}]', null, '/listings/emporio-da-mata.jpg', 4.6, true, true, 16)
 on conflict (id) do nothing;
+
+insert into public.listings
+  (id, category_id, name, summary, about, tags, facts, location, is_sample, is_published, position)
+values
+  ('saltos-del-monday', 'cachoeiras', 'Saltos del Monday', 'Cachoeira no Paraguai, perto da fronteira', 'Conjunto de quedas no rio Monday, em Presidente Franco, vizinha de Ciudad del Este. Fica do lado paraguaio: leve documento válido para cruzar a fronteira.', array['Paraguai', 'Mirante'], '[{"icon":"information-outline","label":"Horários e ingresso","value":"Confirme antes de ir"}]', 'Saltos del Monday, Presidente Franco, Paraguai', false, true, 1),
+  ('salto-arrechea', 'cachoeiras', 'Salto Arrechea', 'Queda no fim de uma trilha na mata', 'Fica no lado argentino do Parque Nacional Iguazú, no fim da trilha Sendero Macuco. É uma caminhada na mata, bem mais tranquila que o circuito principal.', array['Argentina', 'Trilha'], '[{"icon":"information-outline","label":"Trilha e ingresso","value":"Confirme com o parque antes de ir"}]', 'Sendero Macuco, Parque Nacional Iguazú, Argentina', false, true, 2),
+  ('camping-rota-das-tres', 'mochileiros', 'Camping Rota das Três', 'Vagas para barraca e motorhome', 'Área gramada com sombra, pontos de água e energia e descarte de esgoto para motorhome.', array['Água', 'Esgoto', 'Energia', 'Banheiro', 'Camping', 'Estacionamento'], '[{"icon":"cash","label":"Diária","value":"R$ 40 por pessoa"},{"icon":"van-passenger","label":"Veículos","value":"Até 9 metros"}]', null, true, true, 1),
+  ('posto-apoio-fronteira', 'mochileiros', 'Posto Apoio Fronteira', 'Parada rápida para abastecer', 'Posto com torneira de água potável, troca de botijão e pátio para pernoite.', array['Água', 'Gás', 'Banheiro', 'Estacionamento'], '[{"icon":"clock-outline","label":"Horário","value":"24 horas"}]', null, true, true, 2)
+on conflict (id) do nothing;

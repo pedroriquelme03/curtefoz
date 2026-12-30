@@ -19,6 +19,8 @@ export type Item = {
   site?: string;
   /** Como falar com o parceiro. Vazio quando o cadastro ainda não tem contato. */
   contact?: 'site' | 'airbnb' | 'whatsapp' | null;
+  /** Endereço ou coordenadas, para o botão "Como chegar". */
+  location?: string | null;
   image?: ImageSource | number;
   /** Cadastro fictício, usado só no protótipo. */
   sample?: boolean;
@@ -27,9 +29,11 @@ export type Item = {
 
 const categories: Category[] = [
   { id: 'atrativos', label: 'Atrativos', title: 'Atrativos e parques', icon: 'camera' },
+  { id: 'cachoeiras', label: 'Cachoeiras', title: 'Cachoeiras', icon: 'waterfall' },
   { id: 'restaurantes', label: 'Restaurantes', title: 'Restaurantes', icon: 'silverware-fork-knife' },
   { id: 'hoteis', label: 'Hotéis', title: 'Hotéis e resorts', icon: 'bed' },
   { id: 'casas', label: 'Casas', title: 'Casas para alugar', icon: 'home' },
+  { id: 'mochileiros', label: 'Mochileiros', title: 'Mochileiros e motorhome', icon: 'caravan' },
   { id: 'motoristas', label: 'Motoristas', title: 'Motoristas privados', icon: 'steering', person: true },
   { id: 'guias', label: 'Guias', title: 'Guias de turismo', icon: 'map-marker-account', person: true },
   { id: 'taxi', label: 'Táxi', title: 'Táxi', icon: 'taxi', person: true },
@@ -67,6 +71,21 @@ const items: Item[] = [
     about: 'Ponto onde os rios Iguaçu e Paraná se encontram e de onde se avistam os três países. O fim de tarde é o horário mais procurado.',
     tags: ['Cultura', 'Pôr do sol'], contact: 'site', site: 'https://marcodastresfronteiras.com.br/',
     facts: [official],
+  },
+
+  {
+    id: 'saltos-del-monday', category: 'cachoeiras', name: 'Saltos del Monday',
+    summary: 'Cachoeira no Paraguai, perto da fronteira', tags: ['Paraguai', 'Mirante'],
+    about: 'Conjunto de quedas no rio Monday, em Presidente Franco, vizinha de Ciudad del Este. Fica do lado paraguaio: leve documento válido para cruzar a fronteira.',
+    location: 'Saltos del Monday, Presidente Franco, Paraguai',
+    facts: [{ icon: 'information-outline', label: 'Horários e ingresso', value: 'Confirme antes de ir' }],
+  },
+  {
+    id: 'salto-arrechea', category: 'cachoeiras', name: 'Salto Arrechea',
+    summary: 'Queda no fim de uma trilha na mata', tags: ['Argentina', 'Trilha'],
+    about: 'Fica no lado argentino do Parque Nacional Iguazú, no fim da trilha Sendero Macuco. É uma caminhada na mata, bem mais tranquila que o circuito principal.',
+    location: 'Sendero Macuco, Parque Nacional Iguazú, Argentina',
+    facts: [{ icon: 'information-outline', label: 'Trilha e ingresso', value: 'Confirme com o parque antes de ir' }],
   },
 
   {
@@ -112,6 +131,19 @@ const items: Item[] = [
     summary: 'Casa com quintal para a família', tags: ['Família', 'Garagem'],
     about: 'Casa inteira com quintal, churrasqueira e garagem, em rua tranquila.',
     facts: [{ icon: 'account-group-outline', label: 'Hóspedes', value: 'Até 6 pessoas' }, { icon: 'bed-outline', label: 'Quartos', value: '3 quartos' }],
+  },
+
+  {
+    id: 'camping-rota-das-tres', category: 'mochileiros', name: 'Camping Rota das Três', sample: true,
+    summary: 'Vagas para barraca e motorhome', tags: ['Água', 'Esgoto', 'Energia', 'Banheiro', 'Camping', 'Estacionamento'],
+    about: 'Área gramada com sombra, pontos de água e energia e descarte de esgoto para motorhome.',
+    facts: [{ icon: 'cash', label: 'Diária', value: 'R$ 40 por pessoa' }, { icon: 'van-passenger', label: 'Veículos', value: 'Até 9 metros' }],
+  },
+  {
+    id: 'posto-apoio-fronteira', category: 'mochileiros', name: 'Posto Apoio Fronteira', sample: true,
+    summary: 'Parada rápida para abastecer', tags: ['Água', 'Gás', 'Banheiro', 'Estacionamento'],
+    about: 'Posto com torneira de água potável, troca de botijão e pátio para pernoite.',
+    facts: [{ icon: 'clock-outline', label: 'Horário', value: '24 horas' }],
   },
 
   {

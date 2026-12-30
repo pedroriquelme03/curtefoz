@@ -1,7 +1,11 @@
-export type Channel = 'site' | 'whatsapp';
+export type Channel = 'site' | 'whatsapp' | 'mapa';
 export type Destination = { channel: Channel; url: string };
 
 type Contact = { id: string; name: string; category_id: string; website_url: string | null; whatsapp: string | null };
+
+export const mapFor = (location: string): Destination => ({
+  channel: 'mapa', url: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(location)}`,
+});
 
 /** O destino sai sempre do banco, nunca da URL: assim o link não serve para redirecionar a qualquer site. */
 export function destinationFor(listing: Contact): Destination | undefined {

@@ -9,7 +9,7 @@ const CATEGORIES = `
 
 // O app recebe só o tipo de contato. O telefone sai apenas pelo link rastreado.
 const LISTINGS = `
-  select id, category_id as category, name, summary, about, tags, facts,
+  select id, category_id as category, name, summary, about, tags, facts, location,
          image_url as image, rating::float8 as rating, is_sample as sample,
          website_url, whatsapp
   from public.listings where is_published order by position, id`;

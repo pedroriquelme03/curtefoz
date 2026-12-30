@@ -94,6 +94,7 @@ Mudança no banco é sempre um arquivo novo em `migrations/`; nunca edite um já
 - `apps/mobile/src/theme.ts`: cores (60% branco, 30% verde, 10% amarelo) e fontes
 - `apps/mobile/src/data.ts`: catálogo do modo demonstração
 - `apps/mobile/src/catalog.tsx`: conexão com o servidor
+- `apps/mobile/src/trip.ts`: perguntas e regras do chat de roteiro. A IA entra no lugar de `preview()`, recebendo um `TripRequest`; testes com `npm test`
 - `apps/mobile/src/app/`: telas
 
 Os cadastros com `sample: true` são fictícios. A foto `hero-cataratas.jpg` foi recortada do layout de referência e é provisória: troque por uma com direito de uso antes de publicar.

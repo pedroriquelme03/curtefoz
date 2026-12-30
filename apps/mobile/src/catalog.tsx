@@ -100,3 +100,10 @@ export function outboundUrl(item: Item): string | undefined {
   if (!item.site) return undefined;
   return `${item.site}?utm_source=curtefoz&utm_medium=app&utm_campaign=${item.category}&utm_content=${item.id}`;
 }
+
+/** Rota no Google Maps, também pelo link rastreado quando há servidor. */
+export function mapUrl(item: Item): string | undefined {
+  if (!item.location) return undefined;
+  if (API) return `${API}/r/${item.id}?d=mapa&p=${Platform.OS}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(item.location)}`;
+}

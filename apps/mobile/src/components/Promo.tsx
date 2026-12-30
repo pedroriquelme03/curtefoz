@@ -1,5 +1,6 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
@@ -7,7 +8,8 @@ import type { CategoryId, IconName } from '@/data';
 import { colors, fonts, gutter, radius } from '@/theme';
 import { openCategory } from './ui';
 
-const promos: { kicker: string; title: string; cta: string; icon: IconName; category: CategoryId }[] = [
+const promos: { kicker: string; title: string; cta: string; icon: IconName; category?: CategoryId }[] = [
+  { kicker: 'Não sabe por onde começar?', title: 'Monte seu roteiro conversando', cta: 'Montar roteiro', icon: 'creation' },
   { kicker: 'Grupo, bagagem ou fronteira?', title: 'Motorista privado para o seu roteiro', cta: 'Ver motoristas', icon: 'van-passenger', category: 'motoristas' },
   { kicker: 'Bateu a fome?', title: 'Do churrasco à cozinha árabe', cta: 'Ver restaurantes', icon: 'silverware-fork-knife', category: 'restaurantes' },
   { kicker: 'Conheça com quem é daqui', title: 'Guias que falam a sua língua', cta: 'Ver guias', icon: 'map-marker-account', category: 'guias' },
@@ -21,13 +23,13 @@ export function Promo() {
       <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} scrollEventThrottle={32}
         onScroll={(e) => setPage(Math.round(e.nativeEvent.contentOffset.x / width))}>
         {promos.map((p) => (
-          <View key={p.category} style={{ width, paddingHorizontal: gutter }}>
+          <View key={p.title} style={{ width, paddingHorizontal: gutter }}>
             <LinearGradient colors={[colors.greenDark, colors.green]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.card}>
               <View style={styles.circle}><MaterialCommunityIcons name={p.icon} size={62} color="#FFF" /></View>
               <View style={styles.text}>
                 <Text style={styles.kicker}>{p.kicker}</Text>
                 <Text style={styles.title}>{p.title}</Text>
-                <Pressable onPress={() => openCategory(p.category)} accessibilityRole="button"
+                <Pressable onPress={() => (p.category ? openCategory(p.category) : router.push('/roteiro'))} accessibilityRole="button"
                   style={({ pressed }) => [styles.cta, pressed && { opacity: 0.8 }]}>
                   <Text style={styles.ctaText}>{p.cta}</Text>
                 </Pressable>
@@ -37,7 +39,7 @@ export function Promo() {
         ))}
       </ScrollView>
       <View style={styles.dots}>
-        {promos.map((p, i) => <View key={p.category} style={[styles.dot, i === page && styles.dotOn]} />)}
+        {promos.map((p, i) => <View key={p.title} style={[styles.dot, i === page && styles.dotOn]} />)}
       </View>
     </View>
   );

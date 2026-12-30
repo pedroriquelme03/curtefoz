@@ -27,6 +27,7 @@ export default function RootLayout() {
           headerBackButtonDisplayMode: 'minimal',
         }}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Início' }} />
+        <Stack.Screen name="roteiro" options={{ headerShown: false }} />
         <Stack.Screen name="item/[id]" options={{ headerShown: false }} />
       </Stack>
     </FavoritesProvider>

@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 
 import { db } from '@/lib/db';
-import { destinationFor, isBot, platformFrom } from '@/lib/outbound';
+import { destinationFor, isBot, mapFor, platformFrom } from '@/lib/outbound';
 
 const page = (status: number, text: string) =>
   new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Curte Foz</title><body style="font:18px/1.5 system-ui;padding:2rem;color:#12291F"><p>${text}</p>`, {
@@ -14,10 +14,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   try {
     const pool = await db();
     const { rows } = await pool.query(
-      'select id, name, category_id, website_url, whatsapp from public.listings where id = $1 and is_published',
+      'select id, name, category_id, website_url, whatsapp, location from public.listings where id = $1 and is_published',
       [id],
     );
-    const destination = rows[0] && destinationFor(rows[0]);
+    const listing = rows[0];
+    const wantsMap = request.nextUrl.searchParams.get('d') === 'mapa';
+    const destination = listing && (wantsMap ? listing.location && mapFor(listing.location) : destinationFor(listing));
     if (!destination) return page(404, 'Este contato não está mais disponível.');
 
     if (request.method === 'GET' && !isBot(request.headers.get('user-agent'))) {

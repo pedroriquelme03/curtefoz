@@ -36,7 +36,8 @@ test('catálogo traz categorias e cadastros publicados, sem telefone', async () 
   assert.equal(res.status, 200);
   const text = await res.text();
   const { categories, items } = JSON.parse(text);
-  assert.equal(categories.length, 8);
+  assert.equal(categories.length, 10);
+  assert.deepEqual(categories.map((c) => c.id), ['atrativos', 'cachoeiras', 'restaurantes', 'hoteis', 'casas', 'mochileiros', 'motoristas', 'guias', 'taxi', 'lojas']);
   assert.equal(items.find((i) => i.id === 'teste-site').contact, 'site');
   assert.equal(items.find((i) => i.id === 'teste-airbnb').contact, 'airbnb');
   assert.ok(!text.includes('airbnb.com') && !text.includes('website_url'));
@@ -69,6 +70,16 @@ test('whatsapp: abre a conversa com mensagem pronta; plataforma estranha vira "o
   assert.equal(url.origin + url.pathname, 'https://wa.me/5545999990000');
   assert.equal(url.searchParams.get('text'), 'Olá, Zé & Cia! Encontrei você no Curte Foz.');
   assert.deepEqual(await clicks('teste-zap'), [{ channel: 'whatsapp', platform: 'outro' }]);
+});
+
+test('mapa: abre a rota e conta em separado; sem localização dá 404', async () => {
+  await db.query("update public.listings set location = 'Rua A & B, 10' where id = 'teste-zap'");
+  const before = (await clicks('teste-zap')).length;
+  const url = new URL((await open('/r/teste-zap?d=mapa&p=ios')).headers.get('location'));
+  assert.equal(url.hostname, 'www.google.com');
+  assert.equal(url.searchParams.get('destination'), 'Rua A & B, 10');
+  assert.deepEqual((await clicks('teste-zap')).slice(before), [{ channel: 'mapa', platform: 'ios' }]);
+  assert.equal((await open('/r/teste-site?d=mapa')).status, 404);
 });
 
 test('robô e HEAD redirecionam sem contar', async () => {

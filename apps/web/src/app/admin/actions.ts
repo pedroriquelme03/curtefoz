@@ -66,14 +66,14 @@ export async function saveListing(id: string | null, _: SaveState, form: FormDat
     savedId = await transaction(async (client) => {
       const fields = [
         value.category, value.name, value.summary, value.about, value.tags, JSON.stringify(value.facts),
-        value.website, value.whatsapp, value.position, value.sample, value.published, admin,
+        value.website, value.whatsapp, value.position, value.sample, value.published, admin, value.location,
       ];
       let target = id;
       if (target) {
         const { rowCount } = await client.query(
           `update public.listings set category_id = $1, name = $2, summary = $3, about = $4, tags = $5, facts = $6,
              website_url = $7, whatsapp = $8, position = $9, is_sample = $10, is_published = $11, updated_by = $12,
-             updated_at = now() where id = $13`,
+             location = $13, updated_at = now() where id = $14`,
           [...fields, target],
         );
         if (!rowCount) throw new Error('cadastro não existe');
@@ -84,8 +84,8 @@ export async function saveListing(id: string | null, _: SaveState, form: FormDat
           const candidate = n === 1 ? base : `${base}-${n}`;
           const { rowCount } = await client.query(
             `insert into public.listings (category_id, name, summary, about, tags, facts, website_url, whatsapp,
-               position, is_sample, is_published, updated_by, id)
-             values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) on conflict (id) do nothing`,
+               position, is_sample, is_published, updated_by, location, id)
+             values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) on conflict (id) do nothing`,
             [...fields, candidate],
           );
           if (rowCount) target = candidate;

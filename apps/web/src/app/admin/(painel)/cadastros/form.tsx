@@ -2,12 +2,12 @@
 
 import { startTransition, useActionState, useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 
-import { AIRBNB_CATEGORY, factIcons, type Fact, type FieldErrors } from '@/lib/listing-form';
+import { AIRBNB_CATEGORY, factIcons, services, SERVICES_CATEGORY, type Fact, type FieldErrors } from '@/lib/listing-form';
 import { deleteListing, saveListing, type SaveState } from '../../actions';
 
 export type ListingValues = {
   name: string; category_id: string; summary: string; about: string; tags: string[]; facts: Fact[];
-  website_url: string | null; whatsapp: string | null; image_url: string | null; position: number; is_sample: boolean; is_published: boolean;
+  website_url: string | null; whatsapp: string | null; location: string | null; image_url: string | null; position: number; is_sample: boolean; is_published: boolean;
 };
 
 /** Reduz a foto no navegador: envio rápido, banco leve e sem os dados de localização da câmera. */
@@ -51,6 +51,8 @@ export function ListingForm({ id, listing, categories }: { id: string | null; li
   const [shrinking, setShrinking] = useState(false);
   const [category, setCategory] = useState(listing?.category_id ?? '');
   const airbnb = category === AIRBNB_CATEGORY;
+  const support = category === SERVICES_CATEGORY;
+  const listed = listing?.tags ?? [];
   const [removed, setRemoved] = useState(false);
 
   useEffect(() => {
@@ -112,8 +114,18 @@ export function ListingForm({ id, listing, categories }: { id: string | null; li
         <Field id="about" label="Descrição" error={errors.about}>
           <textarea {...describe('about', errors)} defaultValue={listing?.about} maxLength={2000} />
         </Field>
-        <Field id="tags" label="Etiquetas" hint="Separe por vírgula. Viram os filtros da categoria: Aeroporto, Paraguai, Cadeirinha." error={errors.tags}>
-          <input {...describe('tags', errors)} defaultValue={listing?.tags.join(', ')} />
+        {support && (
+          <div className="field" role="group" aria-labelledby="services">
+            <b id="services">O que o lugar oferece</b>
+            <div className="services">
+              {services.map((s) => (
+                <label className="check" key={s}><input type="checkbox" name="service" value={s} defaultChecked={listed.includes(s)} />{s}</label>
+              ))}
+            </div>
+          </div>
+        )}
+        <Field id="tags" label={support ? 'Outras etiquetas' : 'Etiquetas'} hint="Separe por vírgula. Viram os filtros da categoria: Aeroporto, Paraguai, Cadeirinha." error={errors.tags}>
+          <input key={String(support)} {...describe('tags', errors)} defaultValue={listed.filter((t) => !support || !services.includes(t)).join(', ')} />
         </Field>
       </fieldset>
 
@@ -142,6 +154,13 @@ export function ListingForm({ id, listing, categories }: { id: string | null; li
             <input {...describe('whatsapp', errors)} type="tel" placeholder="(45) 99999-0000" defaultValue={listing?.whatsapp ? `+${listing.whatsapp}` : ''} />
           </Field>
         </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Localização</legend>
+        <Field id="location" label="Endereço ou coordenadas" hint="Aparece no app com o botão “Como chegar”. Coordenadas do Google Maps também servem: -25.5478, -54.5882." error={errors.location}>
+          <input {...describe('location', errors)} defaultValue={listing?.location ?? ''} maxLength={200} />
+        </Field>
       </fieldset>
 
       <fieldset>
