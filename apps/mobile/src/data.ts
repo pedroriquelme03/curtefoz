@@ -69,18 +69,21 @@ export const items: Item[] = [
 
   {
     id: 'brasa-da-fronteira', category: 'restaurantes', name: 'Brasa da Fronteira', sample: true, rating: 4.8,
+    image: require('../assets/brasa-da-fronteira.jpg'),
     summary: 'Churrasco e cortes argentinos', tags: ['Churrasco', 'Família'],
     about: 'Cortes na brasa, buffet de saladas e espaço para crianças.',
     facts: [{ icon: 'clock-outline', label: 'Horário', value: '11h30 às 23h' }, { icon: 'cash', label: 'Preço médio', value: 'R$ 90 por pessoa' }],
   },
   {
     id: 'cantina-tres-rios', category: 'restaurantes', name: 'Cantina Três Rios', sample: true, rating: 4.6,
+    image: require('../assets/cantina-tres-rios.jpg'),
     summary: 'Massas frescas no centro', tags: ['Italiana', 'Romântico'],
     about: 'Massas feitas na casa e carta de vinhos argentinos.',
     facts: [{ icon: 'clock-outline', label: 'Horário', value: '18h às 23h' }, { icon: 'cash', label: 'Preço médio', value: 'R$ 75 por pessoa' }],
   },
   {
     id: 'sabor-do-levante', category: 'restaurantes', name: 'Sabor do Levante', sample: true, rating: 4.9,
+    image: require('../assets/sabor-do-levante.jpg'),
     summary: 'Cozinha árabe para dividir', tags: ['Árabe', 'Vegetariano', 'Família'],
     about: 'Esfihas, homus e grelhados servidos no meio da mesa.',
     facts: [{ icon: 'clock-outline', label: 'Horário', value: '11h às 22h' }, { icon: 'cash', label: 'Preço médio', value: 'R$ 55 por pessoa' }],
@@ -88,12 +91,14 @@ export const items: Item[] = [
 
   {
     id: 'resort-mata-verde', category: 'hoteis', name: 'Resort Mata Verde', sample: true, rating: 4.7,
+    image: require('../assets/resort-mata-verde.jpg'),
     summary: 'Piscinas e recreação perto do parque', tags: ['Resort', 'Família'],
     about: 'Resort com piscinas aquecidas, recreação infantil e trilha própria.',
     facts: [{ icon: 'pool', label: 'Estrutura', value: 'Piscina, spa e recreação' }, { icon: 'coffee-outline', label: 'Café da manhã', value: 'Incluso' }],
   },
   {
     id: 'hotel-avenida-foz', category: 'hoteis', name: 'Hotel Avenida', sample: true, rating: 4.4,
+    image: require('../assets/hotel-avenida-foz.jpg'),
     summary: 'Prático, no centro da cidade', tags: ['Centro', 'Econômico'],
     about: 'Quartos simples a poucos passos de restaurantes e do transporte público.',
     facts: [{ icon: 'wifi', label: 'Estrutura', value: 'Wi-Fi e estacionamento' }, { icon: 'coffee-outline', label: 'Café da manhã', value: 'Incluso' }],
@@ -139,6 +144,7 @@ export const items: Item[] = [
   },
   {
     id: 'emporio-da-mata', category: 'lojas', name: 'Empório da Mata', sample: true, rating: 4.6,
+    image: require('../assets/emporio-da-mata.jpg'),
     summary: 'Artesanato e lembranças da região', tags: ['Artesanato', 'Presentes'],
     about: 'Peças de artesãos locais, cafés e doces para levar.',
     facts: [{ icon: 'clock-outline', label: 'Horário', value: '9h às 19h' }],
