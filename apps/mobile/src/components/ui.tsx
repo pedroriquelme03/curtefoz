@@ -2,9 +2,10 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { getCategory, type Item } from '@/data';
+import { useCatalog } from '@/catalog';
+import type { Item } from '@/data';
 import { useFavorites } from '@/favorites';
 import { colors, fonts, gutter, radius } from '@/theme';
 
@@ -13,13 +14,14 @@ export const openCategory = (id: string) => router.push({ pathname: '/categoria/
 
 /** Foto do cadastro ou, enquanto não houver foto, um fundo verde com o ícone da categoria. */
 export function Cover({ item, style, iconSize = 44 }: { item: Item; style?: StyleProp<ViewStyle>; iconSize?: number }) {
+  const { getCategory } = useCatalog();
   return (
     <View style={[styles.cover, style]}>
       {item.image ? (
         <Image source={item.image} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
       ) : (
         <LinearGradient colors={[colors.green, colors.greenDark]} style={[StyleSheet.absoluteFill, styles.center]}>
-          <MaterialCommunityIcons name={getCategory(item.category)!.icon} size={iconSize} color="rgba(255,255,255,0.55)" />
+          <MaterialCommunityIcons name={getCategory(item.category)?.icon ?? 'map-marker'} size={iconSize} color="rgba(255,255,255,0.55)" />
         </LinearGradient>
       )}
     </View>
@@ -42,7 +44,7 @@ export function FavoriteButton({ id, name }: { id: string; name: string }) {
   );
 }
 
-export function Rating({ value }: { value?: number }) {
+export function Rating({ value }: { value?: number | null }) {
   if (!value) return null;
   return (
     <View style={styles.rating} accessible accessibilityLabel={`Nota ${value.toFixed(1).replace('.', ',')}`}>
@@ -98,8 +100,10 @@ export function PersonCard({ item, wide }: { item: Item; wide?: boolean }) {
   );
 }
 
-export const ItemCard = ({ item }: { item: Item }) =>
-  getCategory(item.category)?.person ? <PersonCard item={item} wide /> : <PlaceCard item={item} wide />;
+export function ItemCard({ item }: { item: Item }) {
+  const { getCategory } = useCatalog();
+  return getCategory(item.category)?.person ? <PersonCard item={item} wide /> : <PlaceCard item={item} wide />;
+}
 
 export const Tag = ({ label }: { label: string }) => (
   <View style={styles.tag}><Text style={styles.tagText}>{label}</Text></View>
@@ -114,7 +118,10 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
   );
 }
 
-export function Section({ title, category, items }: { title: string; category: string; items: Item[] }) {
+export function Section({ title, category }: { title: string; category: string }) {
+  const { getCategory, byCategory } = useCatalog();
+  const items = byCategory(category);
+  if (!items.length) return null;
   const Card = getCategory(category)?.person ? PersonCard : PlaceCard;
   return (
     <View style={{ marginTop: 30 }}>
@@ -131,7 +138,21 @@ export function Section({ title, category, items }: { title: string; category: s
   );
 }
 
-export function Empty({ icon, title, text }: { icon: 'heart-outline' | 'magnify'; title: string; text: string }) {
+/** Mostrado no lugar do conteúdo enquanto o catálogo não chega. */
+export function CatalogStatus() {
+  const { status, retry } = useCatalog();
+  if (status === 'loading') {
+    return <ActivityIndicator size="large" color={colors.green} style={{ paddingVertical: 72 }} accessibilityLabel="Carregando" />;
+  }
+  return (
+    <View>
+      <Empty icon="wifi-off" title="Sem conexão" text="Não conseguimos carregar os lugares. Confira a internet e tente de novo." />
+      <View style={{ alignSelf: 'center', marginTop: -48 }}><Chip label="Tentar de novo" active onPress={retry} /></View>
+    </View>
+  );
+}
+
+export function Empty({ icon, title, text }: { icon: 'heart-outline' | 'magnify' | 'wifi-off'; title: string; text: string }) {
   return (
     <View style={styles.empty}>
       <MaterialCommunityIcons name={icon} size={40} color={colors.green} />

@@ -3,8 +3,7 @@ import type { ComponentProps } from 'react';
 import type { MaterialCommunityIcons } from '@expo/vector-icons';
 
 export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
-export type CategoryId =
-  | 'atrativos' | 'restaurantes' | 'hoteis' | 'motoristas' | 'guias' | 'taxi' | 'lojas';
+export type CategoryId = string;
 
 export type Category = { id: CategoryId; label: string; title: string; icon: IconName; person?: boolean };
 
@@ -16,15 +15,17 @@ export type Item = {
   about: string;
   tags: string[];
   facts: { icon: IconName; label: string; value: string }[];
-  /** Site oficial. Sem site, o contato é por WhatsApp. */
+  /** Site oficial. Só existe no catálogo de demonstração; na API o destino fica no servidor. */
   site?: string;
+  /** Como falar com o parceiro. Vazio quando o cadastro ainda não tem contato. */
+  contact?: 'site' | 'whatsapp' | null;
   image?: ImageSource | number;
   /** Cadastro fictício, usado só no protótipo. */
   sample?: boolean;
-  rating?: number;
+  rating?: number | null;
 };
 
-export const categories: Category[] = [
+const categories: Category[] = [
   { id: 'atrativos', label: 'Atrativos', title: 'Atrativos e parques', icon: 'camera' },
   { id: 'restaurantes', label: 'Restaurantes', title: 'Restaurantes', icon: 'silverware-fork-knife' },
   { id: 'hoteis', label: 'Hotéis', title: 'Hotéis e resorts', icon: 'bed' },
@@ -36,12 +37,12 @@ export const categories: Category[] = [
 
 const official = { icon: 'information-outline', label: 'Horários e ingressos', value: 'Consulte o site oficial' } as const;
 
-export const items: Item[] = [
+const items: Item[] = [
   {
     id: 'cataratas-do-iguacu', category: 'atrativos', name: 'Cataratas do Iguaçu',
     summary: 'As quedas no Parque Nacional do Iguaçu',
     about: 'Um dos maiores conjuntos de quedas d’água do mundo, dentro do Parque Nacional do Iguaçu. A trilha do lado brasileiro dá a vista panorâmica e termina na passarela perto da Garganta do Diabo.',
-    tags: ['Natureza', 'Família'], site: 'https://cataratasdoiguacu.com.br/',
+    tags: ['Natureza', 'Família'], contact: 'site', site: 'https://cataratasdoiguacu.com.br/',
     image: require('../assets/hero-cataratas.jpg'),
     facts: [official, { icon: 'tshirt-crew-outline', label: 'Dica', value: 'Leve capa de chuva: a passarela molha' }],
   },
@@ -49,21 +50,21 @@ export const items: Item[] = [
     id: 'itaipu', category: 'atrativos', name: 'Usina de Itaipu',
     summary: 'Visita à hidrelétrica no rio Paraná',
     about: 'Hidrelétrica construída por Brasil e Paraguai no rio Paraná, com passeios de visitação pela barragem.',
-    tags: ['Cultura', 'Família'], site: 'https://turismoitaipu.com.br/',
+    tags: ['Cultura', 'Família'], contact: 'site', site: 'https://turismoitaipu.com.br/',
     facts: [official],
   },
   {
     id: 'parque-das-aves', category: 'atrativos', name: 'Parque das Aves',
     summary: 'Aves da Mata Atlântica em viveiros de imersão',
     about: 'Parque dedicado à conservação de aves da Mata Atlântica, com viveiros em que o visitante entra. Fica perto da entrada das Cataratas, então dá para combinar os dois no mesmo dia.',
-    tags: ['Natureza', 'Família'], site: 'https://www.parquedasaves.com.br/',
+    tags: ['Natureza', 'Família'], contact: 'site', site: 'https://www.parquedasaves.com.br/',
     facts: [official],
   },
   {
     id: 'marco-das-tres-fronteiras', category: 'atrativos', name: 'Marco das Três Fronteiras',
     summary: 'Brasil, Argentina e Paraguai na mesma vista',
     about: 'Ponto onde os rios Iguaçu e Paraná se encontram e de onde se avistam os três países. O fim de tarde é o horário mais procurado.',
-    tags: ['Cultura', 'Pôr do sol'], site: 'https://marcodastresfronteiras.com.br/',
+    tags: ['Cultura', 'Pôr do sol'], contact: 'site', site: 'https://marcodastresfronteiras.com.br/',
     facts: [official],
   },
 
@@ -151,23 +152,16 @@ export const items: Item[] = [
   },
 ];
 
-export const getCategory = (id?: string) => categories.find((c) => c.id === id);
-export const getItem = (id?: string) => items.find((i) => i.id === id);
-export const byCategory = (id: CategoryId) => items.filter((i) => i.category === id);
+export type Catalog = { categories: Category[]; items: Item[] };
+export const demoCatalog: Catalog = { categories, items };
 
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-export function search(query: string): Item[] {
+export function searchItems({ categories, items }: Catalog, query: string): Item[] {
   const words = plain(query).split(/\s+/).filter(Boolean);
   return items.filter((i) => {
-    const text = plain([i.name, i.summary, i.about, getCategory(i.category)?.title, ...i.tags].join(' '));
+    const title = categories.find((c) => c.id === i.category)?.title ?? '';
+    const text = plain([i.name, i.summary, i.about, title, ...i.tags].join(' '));
     return words.every((w) => text.includes(w));
   });
-}
-
-/** UTM em todo link de saída. Na fase 2 isto vira um link /r/:id que também conta o clique. */
-export function trackedUrl(item: Item): string | undefined {
-  if (!item.site) return undefined;
-  const query = `utm_source=curtefoz&utm_medium=app&utm_campaign=${item.category}&utm_content=${item.id}`;
-  return `${item.site}${item.site.includes('?') ? '&' : '?'}${query}`;
 }

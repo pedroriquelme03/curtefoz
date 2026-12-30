@@ -8,13 +8,14 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Promo } from '@/components/Promo';
-import { openCategory, Section } from '@/components/ui';
-import { byCategory, categories } from '@/data';
+import { useCatalog } from '@/catalog';
+import { CatalogStatus, openCategory, Section } from '@/components/ui';
 import { colors, fonts, gutter, radius } from '@/theme';
 
 export default function Home() {
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
+  const { categories, status } = useCatalog();
   const [query, setQuery] = useState('');
   const submit = () => router.navigate({ pathname: '/explorar', params: { q: query.trim(), t: String(Date.now()) } });
 
@@ -42,6 +43,7 @@ export default function Home() {
       </View>
 
       <View style={styles.sheet}>
+        {status !== 'ready' ? <CatalogStatus /> : (<>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categories}>
           {categories.map((c) => (
             <Pressable key={c.id} onPress={() => openCategory(c.id)} accessibilityRole="button" accessibilityLabel={c.title}
@@ -52,11 +54,12 @@ export default function Home() {
           ))}
         </ScrollView>
         <Promo />
-        <Section title="Mais procurados" category="atrativos" items={byCategory('atrativos')} />
-        <Section title="Motoristas privados" category="motoristas" items={byCategory('motoristas')} />
-        <Section title="Onde comer" category="restaurantes" items={byCategory('restaurantes')} />
-        <Section title="Guias de turismo" category="guias" items={byCategory('guias')} />
-        <Section title="Onde ficar" category="hoteis" items={byCategory('hoteis')} />
+        <Section title="Mais procurados" category="atrativos" />
+        <Section title="Motoristas privados" category="motoristas" />
+        <Section title="Onde comer" category="restaurantes" />
+        <Section title="Guias de turismo" category="guias" />
+        <Section title="Onde ficar" category="hoteis" />
+        </>)}
       </View>
     </ScrollView>
   );

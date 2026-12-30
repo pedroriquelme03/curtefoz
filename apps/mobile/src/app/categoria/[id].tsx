@@ -3,15 +3,17 @@ import { useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Chip, Empty, ItemCard } from '@/components/ui';
-import { byCategory, getCategory } from '@/data';
+import { useCatalog } from '@/catalog';
+import { CatalogStatus, Chip, Empty, ItemCard } from '@/components/ui';
 import { gutter } from '@/theme';
 
 export default function CategoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
+  const { byCategory, getCategory, status } = useCatalog();
   const [tag, setTag] = useState<string>();
   const category = getCategory(id);
+  if (status !== 'ready') return <CatalogStatus />;
   if (!category) return <Empty icon="magnify" title="Categoria não encontrada" text="Volte e escolha outra categoria." />;
 
   const all = byCategory(category.id);
@@ -28,6 +30,7 @@ export default function CategoryScreen() {
       </View>
       <FlatList data={tag ? all.filter((i) => i.tags.includes(tag)) : all} keyExtractor={(i) => i.id}
         renderItem={({ item }) => <ItemCard item={item} />}
+        ListEmptyComponent={<Empty icon="magnify" title="Nada por aqui ainda" text="Em breve teremos cadastros nesta categoria." />}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }]} />
     </View>
   );

@@ -7,8 +7,8 @@ import { useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Avatar, Cover, Empty, FavoriteButton, Rating, Tag } from '@/components/ui';
-import { getCategory, getItem, trackedUrl } from '@/data';
+import { outboundUrl, useCatalog } from '@/catalog';
+import { Avatar, CatalogStatus, Cover, Empty, FavoriteButton, Rating, Tag } from '@/components/ui';
 import { colors, fonts, gutter, radius } from '@/theme';
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -18,8 +18,10 @@ export default function ItemScreen() {
   const insets = useSafeAreaInsets();
   const focused = useIsFocused();
   const [notice, setNotice] = useState<string>();
+  const { getItem, getCategory, status } = useCatalog();
   const item = getItem(id);
 
+  if (status !== 'ready') return <View style={{ flex: 1, paddingTop: insets.top }}><CatalogStatus /></View>;
   if (!item) {
     return (
       <View style={{ flex: 1, paddingTop: insets.top }}>
@@ -31,18 +33,22 @@ export default function ItemScreen() {
     );
   }
 
-  const category = getCategory(item.category)!;
-  const url = trackedUrl(item);
+  const category = getCategory(item.category);
+  const url = outboundUrl(item);
 
   const act = async () => {
     if (!url) {
-      setNotice(`${item.name} é um cadastro de exemplo. No app final, este botão abre o WhatsApp do parceiro e conta o clique.`);
+      setNotice(
+        item.sample
+          ? `${item.name} é um cadastro de exemplo. No app final, este botão abre o WhatsApp do parceiro e conta o clique.`
+          : `${item.name} ainda não tem um contato cadastrado.`,
+      );
       return;
     }
     try {
       await Linking.openURL(url);
     } catch {
-      setNotice('Não foi possível abrir o site. Confira sua conexão e tente de novo.');
+      setNotice('Não foi possível abrir o link. Confira sua conexão e tente de novo.');
     }
   };
 
@@ -50,11 +56,11 @@ export default function ItemScreen() {
     <View style={{ flex: 1, backgroundColor: colors.base }}>
       {focused && <StatusBar style="light" />}
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
-        <Cover item={item} style={{ height: (category.person ? 200 : 300) + insets.top }} iconSize={category.person ? 0 : 88} />
+        <Cover item={item} style={{ height: (category?.person ? 200 : 300) + insets.top }} iconSize={category?.person ? 0 : 88} />
         <LinearGradient colors={['rgba(7,71,45,0.6)', 'rgba(7,71,45,0)']} style={[styles.shade, { height: insets.top + 80 }]} />
         <View style={styles.sheet}>
-          {category.person && <View style={styles.avatar}><Avatar name={item.name} size={88} /></View>}
-          <Text style={styles.category}>{category.title}</Text>
+          {category?.person && <View style={styles.avatar}><Avatar name={item.name} size={88} /></View>}
+          <Text style={styles.category}>{category?.title}</Text>
           <View style={styles.titleRow}>
             <Text style={styles.title} accessibilityRole="header">{item.name}</Text>
             <Rating value={item.rating} />
@@ -87,8 +93,8 @@ export default function ItemScreen() {
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
         <Pressable onPress={act} accessibilityRole="button" style={({ pressed }) => [styles.cta, pressed && { opacity: 0.85 }]}>
-          <MaterialCommunityIcons name={url ? 'open-in-new' : 'whatsapp'} size={21} color="#FFF" />
-          <Text style={styles.ctaText}>{url ? 'Ir para o site oficial' : 'Chamar no WhatsApp'}</Text>
+          <MaterialCommunityIcons name={item.contact === 'site' ? 'open-in-new' : 'whatsapp'} size={21} color="#FFF" />
+          <Text style={styles.ctaText}>{item.contact === 'site' ? 'Ir para o site oficial' : 'Chamar no WhatsApp'}</Text>
         </Pressable>
       </View>
 

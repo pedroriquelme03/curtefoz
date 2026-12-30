@@ -4,13 +4,15 @@ import { useEffect, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Chip, Empty, ItemCard } from '@/components/ui';
-import { categories, search, type CategoryId } from '@/data';
+import { useCatalog } from '@/catalog';
+import { CatalogStatus, Chip, Empty, ItemCard } from '@/components/ui';
+import type { CategoryId } from '@/data';
 import { colors, fonts, gutter, radius } from '@/theme';
 
 export default function Explore() {
   const insets = useSafeAreaInsets();
   const { q, t } = useLocalSearchParams<{ q?: string; t?: string }>();
+  const { categories, search, status } = useCatalog();
   const [query, setQuery] = useState(q ?? '');
   const [category, setCategory] = useState<CategoryId>();
 
@@ -39,7 +41,7 @@ export default function Explore() {
       </View>
       <FlatList data={results} keyExtractor={(i) => i.id} renderItem={({ item }) => <ItemCard item={item} />}
         contentContainerStyle={styles.list} keyboardShouldPersistTaps="handled"
-        ListEmptyComponent={<Empty icon="magnify" title="Nada encontrado" text="Tente outra palavra ou escolha “Tudo” nos filtros." />} />
+        ListEmptyComponent={status !== 'ready' ? <CatalogStatus /> : <Empty icon="magnify" title="Nada encontrado" text="Tente outra palavra ou escolha “Tudo” nos filtros." />} />
     </View>
   );
 }
